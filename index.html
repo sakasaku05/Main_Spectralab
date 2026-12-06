@@ -668,6 +668,10 @@
     // =========================================================================
     // PART A: SPECTRALAB AI ANALYZER (UNIFIED UPLOAD + DETAILED ELUCIDATION)
     // =========================================================================
+    // Masukkan Gemini API Key default di bawah ini untuk mode demo dosen/internal
+    // (Disarankan gunakan repo Private agar tidak terkena auto-revoke pemindai GitHub)
+    var BUILTIN_GEMINI_API_KEY = 'AQ.Ab8RN6J_Xoczckd-0iOBgubw3esf_TtrVeLy6Ussr2i6MhVXuw';
+
     var STORAGE_KEY = 'spectralab_iso_gemini_api_key';
     var MODEL_STORAGE_KEY = 'spectralab_iso_preferred_model';
 
@@ -712,7 +716,20 @@
     }
 
     function getStoredApiKey() {
-      try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return ''; }
+      try {
+        var customKey = localStorage.getItem(STORAGE_KEY) || '';
+        return customKey.trim() ? customKey.trim() : BUILTIN_GEMINI_API_KEY.trim();
+      } catch (e) {
+        return BUILTIN_GEMINI_API_KEY.trim();
+      }
+    }
+    function isUsingBuiltinKey() {
+      try {
+        var customKey = localStorage.getItem(STORAGE_KEY) || '';
+        return !customKey.trim() && BUILTIN_GEMINI_API_KEY.trim().length > 10;
+      } catch (e) {
+        return BUILTIN_GEMINI_API_KEY.trim().length > 10;
+      }
     }
     function setStoredApiKey(val) {
       try { localStorage.setItem(STORAGE_KEY, val); return true; } catch (e) { return false; }
@@ -732,9 +749,9 @@
       var dot = document.getElementById('apiKeyDot');
       var label = document.getElementById('apiKeyLabel');
       var btn = document.getElementById('apiKeyStatusBtn');
-      if (key.trim().length > 10) {
+      if (key.length > 10) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        label.textContent = 'API Key: Tersimpan';
+        label.textContent = isUsingBuiltinKey() ? 'API Key: Built-in Aktif' : 'API Key: Tersimpan';
         btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white hover:bg-emerald-800 transition shadow-sm cursor-pointer';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
@@ -745,7 +762,12 @@
 
     function openApiKeyModal() {
       var input = document.getElementById('apiKeyInput');
-      input.value = getStoredApiKey();
+      try {
+        input.value = localStorage.getItem(STORAGE_KEY) || '';
+      } catch (e) {
+        input.value = '';
+      }
+      input.placeholder = isUsingBuiltinKey() ? 'Menggunakan API Key Built-in (opsional isi key lain)' : 'AIzaSy...';
       var testBox = document.getElementById('apiTestStatus');
       testBox.classList.add('hidden');
       var modal = document.getElementById('apiKeyModal');
@@ -784,7 +806,8 @@
     }
 
     async function testGeminiApiKey() {
-      var key = document.getElementById('apiKeyInput').value.trim();
+      var inputVal = document.getElementById('apiKeyInput').value.trim();
+      var key = inputVal || getStoredApiKey();
       var box = document.getElementById('apiTestStatus');
       var btn = document.getElementById('testApiBtn');
       if (!key) {
