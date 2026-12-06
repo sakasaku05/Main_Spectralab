@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 
 <head>
   <meta charset="UTF-8" />
@@ -17,6 +17,7 @@
     rel="stylesheet" />
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -28,6 +29,13 @@
     };
   </script>
   <style>
+    /* Subtle geometric benzene hexagonal SVG background pattern on soft dark slate-gray */
+    body {
+      background-color: #11151c;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='104' viewBox='0 0 120 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23334155' stroke-opacity='0.24' stroke-width='1.1'%3E%3Cpolygon points='30,4 56,19 56,49 30,64 4,49 4,19'/%3E%3Ccircle cx='30' cy='34' r='14'/%3E%3Cpolygon points='90,56 116,71 116,101 90,116 64,101 64,71'/%3E%3Ccircle cx='90' cy='86' r='14'/%3E%3Cline x1='56' y1='19' x2='70' y2='11'/%3E%3Cline x1='30' y1='64' x2='30' y2='82'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+    }
+
     @keyframes fadeInScale {
       from {
         opacity: 0;
@@ -95,6 +103,7 @@
     @media print {
       body {
         background: #ffffff !important;
+        background-image: none !important;
         color: #0f172a !important;
       }
 
@@ -107,6 +116,8 @@
       }
 
       .print-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
         break-inside: avoid;
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
@@ -115,43 +126,43 @@
   </style>
 </head>
 
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
 
   <!-- =================================================================== -->
-  <!-- UNIFIED TOP HEADER & MAIN MODE SWITCHER                             -->
+  <!-- UNIFIED TOP HEADER & MAIN MODE SWITCHER (DARK SLATE-GRAY THEME)     -->
   <!-- =================================================================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+  <header class="bg-[#181d27]/95 backdrop-blur-md border-b border-slate-700/70 sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3">
         <div
-          class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-900 to-teal-700 text-white flex items-center justify-center font-mono font-bold text-xs shrink-0 shadow-sm">
+          class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-teal-600 text-white flex items-center justify-center font-mono font-bold text-xs shrink-0 shadow-md shadow-indigo-950/50 border border-indigo-400/20">
           ISO<sub class="text-[9px] text-amber-300">Lab</sub>
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
               SpectraLab ISO
             </h1>
             <span
-              class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
               Edukasi &amp; AI Analyzer
             </span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Platform terpadu pembelajaran elusidasi spektra &amp; identifikasi senyawa organik berbasis AI
+          <p class="text-xs text-slate-400 mt-0.5">
+            Platform pembelajaran elusidasi spektra &amp; identifikasi senyawa organik berbasis AI
           </p>
         </div>
       </div>
 
       <!-- Primary Mode Switcher (Center) -->
-      <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start lg:self-auto">
+      <div class="inline-flex p-1 rounded-xl bg-[#11151c] border border-slate-700/80 self-start lg:self-auto">
         <button id="modeBtn-analyzer" onclick="switchAppMode('analyzer')"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5">
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm flex items-center gap-1.5">
           <span>AI Spectra Analyzer</span>
         </button>
         <button id="modeBtn-edu" onclick="switchAppMode('edu')"
-          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white flex items-center gap-1.5">
           <span>Modul Edukasi Interaktif</span>
         </button>
       </div>
@@ -159,13 +170,13 @@
       <!-- Global Actions (Right) -->
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="openApiKeyModal()" id="apiKeyStatusBtn"
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-700 transition shadow-sm cursor-pointer">
-          <span id="apiKeyDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="apiKeyLabel">API Key: Belum Diatur</span>
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 hover:bg-amber-500/25 transition shadow-sm cursor-pointer">
+          <span id="apiKeyDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="apiKeyLabel">Atur API Key AI (Wajib untuk Analisis)</span>
         </button>
 
         <button onclick="handleSmartPrint()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
@@ -176,41 +187,41 @@
     </div>
 
     <!-- SUB-NAVIGATION BAR FOR EDUCATION MODE (VISIBLE ONLY IN EDU MODE) -->
-    <div id="eduSubNav" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 bg-slate-50/80">
+    <div id="eduSubNav" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-700/70 bg-[#141821]">
       <div class="flex flex-wrap items-center justify-between gap-2 py-2">
         <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Tabs Modul Edukasi">
           <button onclick="switchEduTab('overview')" data-edu-tab="overview"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow-sm">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-indigo-600 text-white shadow-sm">
             0. Struktur 2D &amp; DBE
           </button>
           <button onclick="switchEduTab('uv')" data-edu-tab="uv"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white">
             1. UV-Vis
           </button>
           <button onclick="switchEduTab('ir')" data-edu-tab="ir"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white">
             2. FTIR
           </button>
           <button onclick="switchEduTab('ms')" data-edu-tab="ms"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white">
             3. EI-MS
           </button>
           <button onclick="switchEduTab('nmr')" data-edu-tab="nmr"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white">
             4. ¹H NMR
           </button>
           <button onclick="switchEduTab('cnmr')" data-edu-tab="cnmr"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white">
             5. ¹³C NMR
           </button>
           <button onclick="switchEduTab('all')" data-edu-tab="all"
-            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/30">
             6. Semua Spektra (1 Halaman)
           </button>
         </nav>
 
         <button id="toggleAnnoBtn" onclick="toggleEduAnnotations()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm cursor-pointer">
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 transition shadow-sm cursor-pointer">
           <span id="annoDot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
           <span id="annoBtnText">Anotasi: AKTIF</span>
         </button>
@@ -228,21 +239,44 @@
   </div>
 
   <!-- =================================================================== -->
-  <!-- MODE 1: AI SPECTRA ANALYZER (UNIFIED UPLOAD ONLY, NO SHORTCUTS)     -->
+  <!-- MODE 1: AI SPECTRA ANALYZER (SIMPLE UPLOAD ONLY FOR BEGINNERS)      -->
   <!-- =================================================================== -->
   <main id="mode-analyzer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- LEFT PANEL (5 COLS): UNIFIED DROPBOX + OPTIONS -->
+      <!-- LEFT PANEL (5 COLS): CLEAN DROPBOX + API KEY GUIDE CARD -->
       <aside class="lg:col-span-5 space-y-5 no-print">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+
+        <!-- Beginner-Friendly API Key Status & Setup Banner -->
+        <div id="apiSetupGuideCard" class="bg-[#1b2230] rounded-2xl border border-amber-400/35 shadow-lg p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center font-bold text-sm shrink-0">
+                🔑
+              </div>
+              <div>
+                <h2 class="text-xs sm:text-sm font-extrabold text-white">Langkah 1: Siapkan Kunci AI (API Key) Anda</h2>
+                <p id="apiGuideSubtext" class="text-[11px] text-slate-300 mt-0.5">
+                  Mendukung <strong>Google Gemini (Gratis)</strong>, <strong>ChatGPT (OpenAI)</strong>, maupun <strong>Claude (Anthropic)</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+          <button onclick="openApiKeyModal()"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Masukkan API Key &amp; Lihat Panduan Lengkap (Untuk Pemula) →</span>
+          </button>
+        </div>
+
+        <!-- Clean Unified Spectrum Upload Box -->
+        <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Elusidasi Struktur Berbasis AI</span>
-              <h2 class="text-sm font-extrabold text-slate-900">Unggah Gambar Spektra</h2>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Langkah 2: Unggah Spektrum</span>
+              <h2 class="text-sm font-extrabold text-white">Dropbox Gambar Spektra</h2>
             </div>
             <button id="clearAllUploadsBtn" onclick="clearAllUploads()"
-              class="hidden text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+              class="hidden text-[11px] font-semibold text-rose-400 hover:underline cursor-pointer">
               Hapus Semua
             </button>
           </div>
@@ -250,63 +284,28 @@
           <!-- Single Unified Master Dropzone -->
           <div id="masterDropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
             ondrop="handleMasterDrop(event)" onclick="document.getElementById('masterFileInput').click()"
-            class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 rounded-2xl p-6 text-center transition cursor-pointer">
+            class="border-2 border-dashed border-slate-600 hover:border-indigo-400 bg-[#141821] hover:bg-indigo-950/30 rounded-2xl p-7 text-center transition cursor-pointer">
             <input id="masterFileInput" type="file" accept="image/*" multiple class="hidden"
               onchange="handleMasterFiles(this.files); this.value=''" />
             <div
-              class="w-11 h-11 rounded-2xl bg-white border border-slate-200 shadow-sm mx-auto flex items-center justify-center text-indigo-600 mb-2.5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              class="w-12 h-12 rounded-2xl bg-[#1e2636] border border-slate-600 shadow-sm mx-auto flex items-center justify-center text-indigo-400 mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
               </svg>
             </div>
-            <p class="text-xs font-extrabold text-slate-800">Klik atau seret (drag &amp; drop) gambar spektra ke sini</p>
-            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              Unggah <strong>1 atau beberapa gambar spektra</strong> sekaligus (FTIR, ¹H NMR, ¹³C NMR, EI-MS, atau UV-Vis). AI akan mengenali jenis instrumennya secara otomatis.
+            <p class="text-xs sm:text-sm font-extrabold text-white">Klik atau seret foto spektra ke kotak ini</p>
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+              Cukup unggah <strong>1 atau beberapa foto spektra</strong> (FTIR, ¹H NMR, ¹³C NMR, MS, atau UV-Vis). Sistem otomatis mengenali instrumen dan mengidentifikasi senyawanya.
             </p>
           </div>
 
           <!-- Uploaded Thumbnails Gallery -->
           <div id="uploadedFilesContainer" class="space-y-2"></div>
 
-          <!-- Optional Context Inputs & Model Selector -->
-          <div class="pt-3 border-t border-slate-100 space-y-3">
-            <div>
-              <label for="candidateListInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Daftar Kandidat Senyawa <span class="font-normal text-slate-400">(Opsional)</span>
-              </label>
-              <textarea id="candidateListInput" rows="2"
-                placeholder="Contoh: fenol, aspirin, vanilin, etil benzoat, sikloheksanon..."
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"></textarea>
-            </div>
-
-            <div>
-              <label for="manualNotesInput" class="block text-xs font-bold text-slate-700 mb-1">
-                Catatan Puncak Manual / Pelarut <span class="font-normal text-slate-400">(Opsional)</span>
-              </label>
-              <input id="manualNotesInput" type="text"
-                placeholder="Contoh: MS M+ = 128, IR lembah lebar 3185 cm-1, NMR dalam CDCl3..."
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
-            </div>
-
-            <div>
-              <label for="modelSelect" class="block text-xs font-bold text-slate-700 mb-1">
-                Mode Model Gemini API <span class="font-normal text-emerald-600">(Auto-Fallback)</span>
-              </label>
-              <select id="modelSelect" onchange="savePreferredModel(this.value)"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-                <option value="auto">Auto-Fallback (Rekomendasi: 3.5 Flash-Lite → 3.6 Flash → 3.8 Flash → 4 Hydrogen)</option>
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Tercepat &amp; Stabil di Kuota Gratis)</option>
-                <option value="gemini-3.6-flash">gemini-3.6-flash (Seimbang Multimodal)</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash (Analisis Mendalam)</option>
-                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Generasi Terbaru)</option>
-              </select>
-            </div>
-          </div>
-
           <!-- Primary Analyze CTA -->
-          <button id="analyzeBtn" onclick="analyzeWithGemini()"
-            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-900 to-teal-800 hover:from-indigo-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+          <button id="analyzeBtn" onclick="analyzeWithAI()"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-teal-600 hover:from-indigo-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-950/60 transition flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
@@ -330,13 +329,13 @@
   <main id="mode-edu" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
     <!-- Compound Selector Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 no-print">
+    <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-4 no-print">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Pustaka Studi Kasus Spektroskopi</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Pilih Senyawa Organik untuk Dipelajari Spektranya</h2>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Pustaka Studi Kasus Spektroskopi</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-white">Pilih Senyawa Organik untuk Dipelajari Spektranya</h2>
         </div>
-        <span class="text-[11px] font-mono text-slate-500">8 Senyawa • Struktur 2D + UV-Vis + FTIR + EI-MS + ¹H NMR + ¹³C NMR</span>
+        <span class="text-[11px] font-mono text-slate-400">8 Senyawa • Struktur 2D + UV-Vis + FTIR + EI-MS + ¹H NMR + ¹³C NMR</span>
       </div>
       <div id="eduCompoundSelector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
     </div>
@@ -344,50 +343,50 @@
     <!-- TAB 0: OVERVIEW STRUKTUR 2D, DBE & DAFTAR GUGUS FUNGSI -->
     <section id="edu-tab-overview" class="edu-panel space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+        <div class="lg:col-span-7 bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 flex flex-col justify-between">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Peta Molekul 2D</span>
-              <h2 id="edu-overview-title" class="text-base sm:text-lg font-bold text-slate-900">Struktur 2D Senyawa</h2>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Peta Molekul 2D</span>
+              <h2 id="edu-overview-title" class="text-base sm:text-lg font-bold text-white">Struktur 2D Senyawa</h2>
             </div>
-            <span class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+            <span class="text-xs font-semibold text-rose-300 bg-rose-500/15 border border-rose-400/30 px-2.5 py-1 rounded-lg">
               Klik gugus pada daftar di kanan untuk Pop-Up Spektra
             </span>
           </div>
 
-          <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-center min-h-[270px]">
+          <div class="bg-slate-100 rounded-xl border border-slate-600 p-3 flex items-center justify-center min-h-[270px]">
             <div id="main-structure-container" class="w-full max-w-xl flex items-center justify-center"></div>
           </div>
 
-          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span id="edu-overview-footer-left">Total teridentifikasi: <strong class="text-slate-800">—</strong></span>
-            <span id="edu-overview-footer-right" class="font-mono text-[11px] text-slate-500">—</span>
+          <div class="mt-4 pt-3 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span id="edu-overview-footer-left">Total teridentifikasi: <strong class="text-slate-200">—</strong></span>
+            <span id="edu-overview-footer-right" class="font-mono text-[11px] text-slate-400">—</span>
           </div>
         </div>
 
         <div class="lg:col-span-5 space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5">
             <div class="flex items-center justify-between mb-2">
               <div>
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Identitas &amp; Ketidakjenuhan</span>
-                <h3 id="edu-identity-heading" class="text-sm font-bold text-slate-900">—</h3>
+                <h3 id="edu-identity-heading" class="text-sm font-bold text-white">—</h3>
               </div>
-              <span id="edu-dbe-badge" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-900 text-white">DBE = —</span>
+              <span id="edu-dbe-badge" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-indigo-600 text-white">DBE = —</span>
             </div>
-            <div id="edu-dbe-formula-box" class="bg-slate-900 text-slate-100 rounded-xl p-2.5 font-mono text-xs mb-2.5 overflow-x-auto">
+            <div id="edu-dbe-formula-box" class="bg-[#11151c] text-amber-300 border border-slate-700 rounded-xl p-2.5 font-mono text-xs mb-2.5 overflow-x-auto">
               —
             </div>
-            <p id="edu-overview-desc" class="text-xs text-slate-600 leading-relaxed">
+            <p id="edu-overview-desc" class="text-xs text-slate-300 leading-relaxed">
               —
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5">
             <div class="flex items-center justify-between mb-3">
-              <h3 id="edu-fg-list-title" class="text-sm font-extrabold text-slate-900">
+              <h3 id="edu-fg-list-title" class="text-sm font-extrabold text-white">
                 Daftar Gugus Fungsi &amp; Fitur Utama
               </h3>
-              <span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+              <span class="text-[11px] font-semibold text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-md border border-rose-400/30">
                 Klik untuk Pop-Up
               </span>
             </div>
@@ -400,33 +399,33 @@
     <!-- TABS 1-5: SINGLE SPECTRUM INTERACTIVE WORKSPACE (UV, IR, MS, 1H NMR, 13C NMR) -->
     <section id="edu-tab-workspace" class="edu-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div class="lg:col-span-8 bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-700/70">
             <div>
               <div class="flex items-center gap-2">
-                <span id="spec-source-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                <span id="spec-source-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                   Sumber Referensi
                 </span>
-                <span id="spec-cas-badge" class="text-[11px] font-mono text-slate-500">—</span>
+                <span id="spec-cas-badge" class="text-[11px] font-mono text-slate-400">—</span>
               </div>
-              <h2 id="spec-heading" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+              <h2 id="spec-heading" class="text-base sm:text-lg font-extrabold text-white mt-1">
                 Spektrum Instrumen
               </h2>
             </div>
-            <p class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
+            <p class="text-[11px] text-rose-300 font-semibold bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-400/30">
               Klik lingkaran merah / label puncak untuk penjelasan
             </p>
           </div>
 
-          <div id="active-spectrum-svg" class="w-full overflow-x-auto bg-white rounded-xl border border-slate-200 p-2"></div>
+          <div id="active-spectrum-svg" class="w-full overflow-x-auto bg-white rounded-xl border border-slate-600 p-2"></div>
 
           <div class="mt-4">
-            <p class="text-xs font-semibold text-slate-500 mb-2">Puncak Teranotasi (Klik untuk Sorot Lingkaran &amp; Panah):</p>
+            <p class="text-xs font-semibold text-slate-400 mb-2">Puncak Teranotasi (Klik untuk Sorot Lingkaran &amp; Panah):</p>
             <div id="peak-selector-pills" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div id="ms-pathway-box" class="hidden mt-5 pt-4 border-t border-slate-100">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+          <div id="ms-pathway-box" class="hidden mt-5 pt-4 border-t border-slate-700/70">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
               Jalur Fragmentasi Utama EI-MS
             </h3>
             <div id="ms-pathway-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs"></div>
@@ -434,36 +433,36 @@
         </div>
 
         <div class="lg:col-span-4 space-y-5">
-          <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-sm p-5">
+          <div class="bg-[#1b2230] rounded-2xl border-2 border-rose-500/40 shadow-lg p-5">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span id="peak-detail-tag" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-600 text-white">
                 Puncak Utama
               </span>
-              <span id="peak-detail-value" class="font-mono text-sm font-extrabold text-rose-700">—</span>
+              <span id="peak-detail-value" class="font-mono text-sm font-extrabold text-rose-300">—</span>
             </div>
-            <h3 id="peak-detail-title" class="text-base font-bold text-slate-900 mb-2">
+            <h3 id="peak-detail-title" class="text-base font-bold text-white mb-2">
               Pilih puncak bertanda lingkaran merah
             </h3>
-            <p id="peak-detail-why" class="text-xs leading-relaxed text-slate-600 mb-3">
+            <p id="peak-detail-why" class="text-xs leading-relaxed text-slate-300 mb-3">
               Klik lingkaran merah atau tombol puncak di bawah grafik untuk melihat penjelasan lengkap penyebab munculnya puncak tersebut.
             </p>
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs">
-              <span class="font-bold text-slate-800 block mb-1">Gugus Fungsi / Fragmen Penyebab:</span>
-              <span id="peak-detail-part" class="text-slate-600">—</span>
+            <div class="bg-[#141821] rounded-xl p-3 border border-slate-700 text-xs">
+              <span class="font-bold text-slate-200 block mb-1">Gugus Fungsi / Fragmen Penyebab:</span>
+              <span id="peak-detail-part" class="text-slate-400">—</span>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-4">
             <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">
                 Struktur Molekul Acuan
               </h4>
-              <span id="mini-struct-highlight-label" class="text-[11px] font-semibold text-rose-600">
+              <span id="mini-struct-highlight-label" class="text-[11px] font-semibold text-rose-400">
                 Sinkron Otomatis
               </span>
             </div>
-            <div id="mini-structure-container" class="bg-slate-50 rounded-xl border border-slate-200/70 p-2 flex items-center justify-center min-h-[180px]"></div>
-            <p class="text-[11px] text-slate-500 mt-2 leading-normal">
+            <div id="mini-structure-container" class="bg-slate-100 rounded-xl border border-slate-600 p-2 flex items-center justify-center min-h-[180px]"></div>
+            <p class="text-[11px] text-slate-400 mt-2 leading-normal">
               Gugus yang ditandai di atas adalah bagian struktur yang bertanggung jawab atas sinyal puncak spektrum terpilih.
             </p>
           </div>
@@ -473,62 +472,62 @@
 
     <!-- TAB 6: ALL 5 SPECTRA PRINT/SUMMARY VIEW -->
     <section id="edu-tab-all" class="edu-panel hidden space-y-6">
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 print-card">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4 mb-4">
+      <div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 p-5 print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-700/70 pb-4 mb-4">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Lembar Ringkasan Identifikasi Senyawa Organik</span>
-            <h2 id="all-view-title" class="text-xl font-extrabold text-slate-900">Set Lengkap Spektra Teranotasi</h2>
-            <p id="all-view-subtitle" class="text-xs text-slate-600 mt-1">—</p>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Lembar Ringkasan Identifikasi Senyawa Organik</span>
+            <h2 id="all-view-title" class="text-xl font-extrabold text-white">Set Lengkap Spektra Teranotasi</h2>
+            <p id="all-view-subtitle" class="text-xs text-slate-300 mt-1">—</p>
           </div>
-          <div class="w-full md:w-64 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-2 flex items-center justify-center">
+          <div class="w-full md:w-64 shrink-0 bg-slate-100 rounded-xl border border-slate-600 p-2 flex items-center justify-center">
             <div id="print-structure-container"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+          <div class="rounded-xl border border-slate-700 bg-[#141821] p-3.5 print-card">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-sm font-bold text-slate-900">1. Spektrum UV-Vis</h3>
-              <span id="all-uv-badge" class="text-[11px] font-mono text-rose-600 font-semibold">—</span>
+              <h3 class="text-sm font-bold text-white">1. Spektrum UV-Vis</h3>
+              <span id="all-uv-badge" class="text-[11px] font-mono text-rose-400 font-semibold">—</span>
             </div>
-            <div id="all-uv-svg" class="w-full"></div>
-            <p id="all-uv-desc" class="text-[11px] text-slate-600 mt-2">—</p>
+            <div id="all-uv-svg" class="w-full bg-white rounded-lg p-1"></div>
+            <p id="all-uv-desc" class="text-[11px] text-slate-300 mt-2">—</p>
           </div>
 
-          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+          <div class="rounded-xl border border-slate-700 bg-[#141821] p-3.5 print-card">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-sm font-bold text-slate-900">2. Spektrum FTIR</h3>
-              <span id="all-ir-badge" class="text-[11px] font-mono text-rose-600 font-semibold">—</span>
+              <h3 class="text-sm font-bold text-white">2. Spektrum FTIR</h3>
+              <span id="all-ir-badge" class="text-[11px] font-mono text-rose-400 font-semibold">—</span>
             </div>
-            <div id="all-ir-svg" class="w-full"></div>
-            <p id="all-ir-desc" class="text-[11px] text-slate-600 mt-2">—</p>
+            <div id="all-ir-svg" class="w-full bg-white rounded-lg p-1"></div>
+            <p id="all-ir-desc" class="text-[11px] text-slate-300 mt-2">—</p>
           </div>
 
-          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+          <div class="rounded-xl border border-slate-700 bg-[#141821] p-3.5 print-card">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-sm font-bold text-slate-900">3. Spektrum Massa / EI-MS</h3>
-              <span id="all-ms-badge" class="text-[11px] font-mono text-rose-600 font-semibold">—</span>
+              <h3 class="text-sm font-bold text-white">3. Spektrum Massa / EI-MS</h3>
+              <span id="all-ms-badge" class="text-[11px] font-mono text-rose-400 font-semibold">—</span>
             </div>
-            <div id="all-ms-svg" class="w-full"></div>
-            <p id="all-ms-desc" class="text-[11px] text-slate-600 mt-2">—</p>
+            <div id="all-ms-svg" class="w-full bg-white rounded-lg p-1"></div>
+            <p id="all-ms-desc" class="text-[11px] text-slate-300 mt-2">—</p>
           </div>
 
-          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+          <div class="rounded-xl border border-slate-700 bg-[#141821] p-3.5 print-card">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-sm font-bold text-slate-900">4. Spektrum ¹H NMR</h3>
-              <span id="all-nmr-badge" class="text-[11px] font-mono text-rose-600 font-semibold">—</span>
+              <h3 class="text-sm font-bold text-white">4. Spektrum ¹H NMR</h3>
+              <span id="all-nmr-badge" class="text-[11px] font-mono text-rose-400 font-semibold">—</span>
             </div>
-            <div id="all-nmr-svg" class="w-full"></div>
-            <p id="all-nmr-desc" class="text-[11px] text-slate-600 mt-2">—</p>
+            <div id="all-nmr-svg" class="w-full bg-white rounded-lg p-1"></div>
+            <p id="all-nmr-desc" class="text-[11px] text-slate-300 mt-2">—</p>
           </div>
 
-          <div class="rounded-xl border border-slate-200 p-3.5 print-card lg:col-span-2">
+          <div class="rounded-xl border border-slate-700 bg-[#141821] p-3.5 print-card lg:col-span-2">
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-sm font-bold text-slate-900">5. Spektrum ¹³C NMR (Decoupled)</h3>
-              <span id="all-cnmr-badge" class="text-[11px] font-mono text-emerald-700 font-semibold">—</span>
+              <h3 class="text-sm font-bold text-white">5. Spektrum ¹³C NMR (Decoupled)</h3>
+              <span id="all-cnmr-badge" class="text-[11px] font-mono text-emerald-400 font-semibold">—</span>
             </div>
-            <div id="all-cnmr-svg" class="w-full"></div>
-            <p id="all-cnmr-desc" class="text-[11px] text-slate-600 mt-2">—</p>
+            <div id="all-cnmr-svg" class="w-full bg-white rounded-lg p-1"></div>
+            <p id="all-cnmr-desc" class="text-[11px] text-slate-300 mt-2">—</p>
           </div>
         </div>
       </div>
@@ -536,47 +535,95 @@
   </main>
 
   <!-- =================================================================== -->
-  <!-- MODAL 1: GEMINI API KEY + CONNECTION TESTER                         -->
+  <!-- MODAL 1: BEGINNER-FRIENDLY MULTI-PROVIDER API KEY & TUTORIAL        -->
   <!-- =================================================================== -->
   <div id="apiKeyModal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print modal-backdrop-anim"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm no-print modal-backdrop-anim"
     onclick="if(event.target === this) closeApiKeyModal()">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4 modal-card-anim">
-      <div class="flex items-start justify-between gap-3">
+    <div class="bg-[#1b2230] rounded-2xl border border-slate-700 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden modal-card-anim">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-700/80 bg-[#141821] flex items-start justify-between gap-3 shrink-0">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Konfigurasi Client-Side</span>
-          <h3 class="text-base font-extrabold text-slate-900">Masukkan Gemini API Key</h3>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Pengaturan Kunci AI Pribadi (BYOK)</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white">Hubungkan API Key AI Anda</h3>
         </div>
         <button onclick="closeApiKeyModal()"
-          class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+          class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
 
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Dapatkan API Key gratis dari <strong>Google AI Studio</strong> (<span class="font-mono text-indigo-600">aistudio.google.com</span>). Kunci ini hanya disimpan di <strong>localStorage browser Anda</strong> dan tidak pernah dikirim ke server pihak ketiga.
-      </p>
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-4 flex-1">
+        <!-- Simple Explanation for Laypersons -->
+        <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-indigo-300 block mb-1">Apa itu API Key dan kenapa perlu diisi?</strong>
+          Anggap saja <strong>API Key</strong> seperti "kartu akses" pribadi dari penyedia AI (Google Gemini, ChatGPT, atau Claude) agar website ini bisa membaca foto spektra Anda. Kunci ini <strong>hanya disimpan di browser perangkat Anda sendiri</strong> (aman dan tidak dikirim ke server kami).
+        </div>
 
-      <div>
-        <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
-        <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <!-- Step 1: Choose AI Provider -->
+        <div>
+          <label class="block text-xs font-bold text-slate-200 mb-2">1. Pilih Penyedia AI yang Anda Miliki:</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="selectAiProvider('gemini')" id="provBtn-gemini"
+              class="p-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600/20 border-indigo-400 text-white">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold">Google Gemini</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">GRATIS</span>
+              </div>
+              <p class="text-[10px] text-slate-300 mt-1">Paling disarankan (ada kuota gratis setiap hari)</p>
+            </button>
+
+            <button type="button" onclick="selectAiProvider('openai')" id="provBtn-openai"
+              class="p-3 rounded-xl border text-left transition cursor-pointer bg-[#141821] border-slate-700 text-slate-300 hover:border-slate-500">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold">ChatGPT (OpenAI)</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-700 text-slate-300">GPT-4o</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-1">Gunakan API Key dari platform.openai.com</p>
+            </button>
+
+            <button type="button" onclick="selectAiProvider('claude')" id="provBtn-claude"
+              class="p-3 rounded-xl border text-left transition cursor-pointer bg-[#141821] border-slate-700 text-slate-300 hover:border-slate-500">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold">Claude (Anthropic)</span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-700 text-slate-300">Sonnet</span>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-1">Gunakan API Key dari console.anthropic.com</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Step-by-step Beginner Instructions -->
+        <div id="providerTutorialBox" class="p-4 rounded-xl bg-[#141821] border border-slate-700/90 space-y-2 text-xs text-slate-300">
+          <!-- Populated dynamically by selectAiProvider() -->
+        </div>
+
+        <!-- Step 3: Input Field -->
+        <div>
+          <label for="apiKeyInput" id="apiKeyInputLabel" class="block text-xs font-bold text-slate-200 mb-1.5">
+            2. Tempel (Paste) API Key Anda di Sini:
+          </label>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
+            class="w-full rounded-xl border border-slate-600 bg-[#11151c] px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Connection Test Result Box -->
+        <div id="apiTestStatus" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
       </div>
 
-      <!-- Connection Test Result Box -->
-      <div id="apiTestStatus" class="hidden rounded-xl p-2.5 text-xs font-medium border"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-700/80 bg-[#141821] flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button onclick="removeApiKey()"
-          class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+          class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/15 transition cursor-pointer">
           Hapus Key
         </button>
         <div class="flex items-center gap-2">
-          <button id="testApiBtn" onclick="testGeminiApiKey()"
-            class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition cursor-pointer">
+          <button id="testApiBtn" onclick="testActiveApiKey()"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-500/15 text-teal-300 border border-teal-400/30 hover:bg-teal-500/25 transition cursor-pointer">
             Tes Koneksi
           </button>
           <button onclick="saveApiKey()"
-            class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
-            Simpan Key
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer">
+            Simpan API Key
           </button>
         </div>
       </div>
@@ -587,38 +634,38 @@
   <!-- MODAL 2: POP-UP GUGUS FUNGSI SPEKTRA (MODUL EDUKASI)                -->
   <!-- =================================================================== -->
   <div id="group-spectra-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/65 backdrop-blur-sm modal-backdrop-anim no-print"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm modal-backdrop-anim no-print"
     onclick="if(event.target === this) closeGroupModal()">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden modal-card-anim">
-      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-4 shrink-0">
+    <div class="bg-[#1b2230] rounded-2xl border border-slate-700 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden modal-card-anim">
+      <div class="px-5 py-4 border-b border-slate-700/80 bg-[#141821] flex items-start justify-between gap-4 shrink-0">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="modal-group-number" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-900 text-white">
+            <span id="modal-group-number" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-600 text-white">
               Gugus 1 / 5
             </span>
-            <span id="modal-group-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">
+            <span id="modal-group-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
               Nama Gugus Fungsi
             </span>
           </div>
-          <h3 id="modal-group-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+          <h3 id="modal-group-title" class="text-base sm:text-lg font-extrabold text-white mt-1">
             Judul Detail Gugus Fungsi
           </h3>
-          <p id="modal-group-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+          <p id="modal-group-desc" class="text-xs text-slate-300 mt-0.5 leading-relaxed"></p>
         </div>
 
         <button onclick="closeGroupModal()" aria-label="Tutup Pop-Up"
-          class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 flex items-center justify-center transition shrink-0 cursor-pointer">
+          class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 hover:text-rose-400 hover:border-rose-400/40 flex items-center justify-center transition shrink-0 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div id="modal-spectra-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-white"></div>
+      <div id="modal-spectra-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-[#1b2230]"></div>
 
-      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <span class="text-[11px] text-slate-500">
-          Tekan <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">ESC</kbd> atau klik area luar untuk menutup
+      <div class="px-5 py-3 border-t border-slate-700/80 bg-[#141821] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-400">
+          Tekan <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-[10px] font-mono text-slate-200">ESC</kbd> atau klik area luar untuk menutup
         </span>
         <div id="modal-jump-buttons" class="flex flex-wrap items-center gap-2"></div>
       </div>
@@ -643,16 +690,16 @@
         analyzerEl.classList.add('hidden');
         eduEl.classList.remove('hidden');
         eduSubNav.classList.remove('hidden');
-        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5';
-        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm flex items-center gap-1.5';
+        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white flex items-center gap-1.5';
         renderEduCompoundSelector();
         switchEduTab(activeEduTab);
       } else {
         eduEl.classList.add('hidden');
         eduSubNav.classList.add('hidden');
         analyzerEl.classList.remove('hidden');
-        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5';
-        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm flex items-center gap-1.5';
+        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white flex items-center gap-1.5';
       }
     }
 
@@ -666,23 +713,61 @@
     }
 
     // =========================================================================
-    // PART A: SPECTRALAB AI ANALYZER (UNIFIED UPLOAD + DETAILED ELUCIDATION)
+    // PART A: MULTI-PROVIDER BYOK API KEY & AI SPECTRA ANALYZER (NO HARDCODED KEY)
     // =========================================================================
-    // Masukkan Gemini API Key default di bawah ini untuk mode demo dosen/internal
-    // (Disarankan gunakan repo Private agar tidak terkena auto-revoke pemindai GitHub)
-    var BUILTIN_GEMINI_API_KEY = 'AQ.Ab8RN6J_Xoczckd-0iOBgubw3esf_TtrVeLy6Ussr2i6MhVXuw';
+    var STORAGE_KEY = 'spectralab_iso_user_api_key';
+    var PROVIDER_STORAGE_KEY = 'spectralab_iso_user_ai_provider';
 
-    var STORAGE_KEY = 'spectralab_iso_gemini_api_key';
-    var MODEL_STORAGE_KEY = 'spectralab_iso_preferred_model';
-
-    var AUTO_FALLBACK_MODELS = [
+    var GEMINI_FALLBACK_MODELS = [
       'gemini-3.5-flash-lite',
       'gemini-3.6-flash',
       'gemini-3.8-flash',
       'gemini-4-hydrogen'
     ];
 
-    // Array of { id, fileName, mimeType, base64Data, dataUrl, sizeKb }
+    var PROVIDER_GUIDES = {
+      gemini: {
+        name: 'Google Gemini',
+        badge: 'Google Gemini',
+        placeholder: 'AIzaSy...',
+        tutorialHtml: '' +
+          '<div class="font-extrabold text-emerald-300 text-xs mb-1">Cara Mendapatkan API Key Google Gemini (Gratis, 1 Menit):</div>' +
+          '<ol class="list-decimal list-inside space-y-1.5 text-slate-300">' +
+          '<li>Buka situs resmi Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline font-semibold">aistudio.google.com/apikey ↗</a> lalu login dengan akun Google (Gmail) Anda.</li>' +
+          '<li>Klik tombol biru <strong>"Create API key"</strong> → pilih proyek baru jika diminta.</li>' +
+          '<li>Salin (Copy) kode rahasia yang diawali huruf <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">AIzaSy...</code>.</li>' +
+          '<li>Tempel (Paste) kode tersebut ke kolom di bawah ini lalu klik <strong>Simpan API Key</strong>.</li>' +
+          '</ol>'
+      },
+      openai: {
+        name: 'ChatGPT (OpenAI)',
+        badge: 'OpenAI GPT-4o',
+        placeholder: 'sk-proj-... atau sk-...',
+        tutorialHtml: '' +
+          '<div class="font-extrabold text-sky-300 text-xs mb-1">Cara Mendapatkan API Key ChatGPT / OpenAI:</div>' +
+          '<ol class="list-decimal list-inside space-y-1.5 text-slate-300">' +
+          '<li>Buka dashboard developer OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline font-semibold">platform.openai.com/api-keys ↗</a> dan masuk dengan akun OpenAI Anda.</li>' +
+          '<li>Pastikan saldo kredit API (Billing) aktif, lalu klik tombol <strong>"+ Create new secret key"</strong>.</li>' +
+          '<li>Salin (Copy) kode yang diawali <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">sk-...</code>.</li>' +
+          '<li>Tempel (Paste) ke kolom di bawah ini lalu klik <strong>Simpan API Key</strong>.</li>' +
+          '</ol>'
+      },
+      claude: {
+        name: 'Claude (Anthropic)',
+        badge: 'Claude Sonnet',
+        placeholder: 'sk-ant-...',
+        tutorialHtml: '' +
+          '<div class="font-extrabold text-amber-300 text-xs mb-1">Cara Mendapatkan API Key Claude (Anthropic):</div>' +
+          '<ol class="list-decimal list-inside space-y-1.5 text-slate-300">' +
+          '<li>Buka konsol Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="text-indigo-400 underline font-semibold">console.anthropic.com/settings/keys ↗</a> dan login.</li>' +
+          '<li>Klik <strong>"Create Key"</strong>, beri nama bebas (misalnya <em>SpectraLab</em>), lalu salin kodenya.</li>' +
+          '<li>Kode API Key Claude diawali dengan <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">sk-ant-...</code>.</li>' +
+          '<li>Tempel (Paste) ke kolom di bawah ini lalu klik <strong>Simpan API Key</strong>.</li>' +
+          '</ol>'
+      }
+    };
+
+    var selectedProvider = 'gemini';
     var uploadedFilesList = [];
     var activeDetailTab = 0;
     var currentResultData = null;
@@ -717,63 +802,96 @@
 
     function getStoredApiKey() {
       try {
-        var customKey = localStorage.getItem(STORAGE_KEY) || '';
-        return customKey.trim() ? customKey.trim() : BUILTIN_GEMINI_API_KEY.trim();
+        return (localStorage.getItem(STORAGE_KEY) || '').trim();
       } catch (e) {
-        return BUILTIN_GEMINI_API_KEY.trim();
+        return '';
       }
     }
-    function isUsingBuiltinKey() {
+
+    function getStoredProvider() {
       try {
-        var customKey = localStorage.getItem(STORAGE_KEY) || '';
-        return !customKey.trim() && BUILTIN_GEMINI_API_KEY.trim().length > 10;
+        var p = localStorage.getItem(PROVIDER_STORAGE_KEY) || 'gemini';
+        return PROVIDER_GUIDES[p] ? p : 'gemini';
       } catch (e) {
-        return BUILTIN_GEMINI_API_KEY.trim().length > 10;
+        return 'gemini';
       }
     }
-    function setStoredApiKey(val) {
-      try { localStorage.setItem(STORAGE_KEY, val); return true; } catch (e) { return false; }
+
+    function setStoredApiKey(val, provider) {
+      try {
+        localStorage.setItem(STORAGE_KEY, val);
+        localStorage.setItem(PROVIDER_STORAGE_KEY, provider);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
+
     function clearStoredApiKey() {
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
     }
-    function getPreferredModel() {
-      try { return localStorage.getItem(MODEL_STORAGE_KEY) || 'auto'; } catch (e) { return 'auto'; }
-    }
-    function savePreferredModel(val) {
-      try { localStorage.setItem(MODEL_STORAGE_KEY, val); } catch (e) {}
+
+    function selectAiProvider(provider) {
+      if (!PROVIDER_GUIDES[provider]) provider = 'gemini';
+      selectedProvider = provider;
+
+      ['gemini', 'openai', 'claude'].forEach(function (id) {
+        var btn = document.getElementById('provBtn-' + id);
+        if (!btn) return;
+        if (id === provider) {
+          btn.className = 'p-3 rounded-xl border text-left transition cursor-pointer bg-indigo-600/25 border-indigo-400 text-white shadow-sm';
+        } else {
+          btn.className = 'p-3 rounded-xl border text-left transition cursor-pointer bg-[#141821] border-slate-700 text-slate-300 hover:border-slate-500';
+        }
+      });
+
+      var cfg = PROVIDER_GUIDES[provider];
+      var tutBox = document.getElementById('providerTutorialBox');
+      var inputEl = document.getElementById('apiKeyInput');
+      var labelEl = document.getElementById('apiKeyInputLabel');
+      if (tutBox) tutBox.innerHTML = cfg.tutorialHtml;
+      if (inputEl) inputEl.placeholder = cfg.placeholder;
+      if (labelEl) labelEl.textContent = '2. Tempel (Paste) API Key ' + cfg.name + ' Anda di Sini:';
     }
 
     function updateApiKeyUI() {
       var key = getStoredApiKey();
+      var prov = getStoredProvider();
+      var provCfg = PROVIDER_GUIDES[prov];
       var dot = document.getElementById('apiKeyDot');
       var label = document.getElementById('apiKeyLabel');
       var btn = document.getElementById('apiKeyStatusBtn');
+      var guideSub = document.getElementById('apiGuideSubtext');
+      var guideCard = document.getElementById('apiSetupGuideCard');
+
       if (key.length > 10) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        label.textContent = isUsingBuiltinKey() ? 'API Key: Built-in Aktif' : 'API Key: Tersimpan';
-        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white hover:bg-emerald-800 transition shadow-sm cursor-pointer';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        label.textContent = 'API Key Aktif (' + provCfg.badge + ')';
+        btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/25 transition shadow-sm cursor-pointer';
+        if (guideSub) guideSub.innerHTML = 'Terkoneksi dengan <strong class="text-emerald-300">' + provCfg.name + '</strong>. Anda bisa langsung mengunggah spektra di bawah.';
+        if (guideCard) guideCard.className = 'bg-[#1b2230] rounded-2xl border border-emerald-500/35 shadow-lg p-4 sm:p-5 space-y-3';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'API Key: Belum Diatur';
-        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-700 transition shadow-sm cursor-pointer';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Atur API Key AI (Wajib untuk Analisis)';
+        btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 hover:bg-amber-500/30 transition shadow-sm cursor-pointer';
+        if (guideSub) guideSub.innerHTML = 'Belum ada API Key. Mendukung <strong>Google Gemini (Gratis)</strong>, <strong>ChatGPT</strong>, maupun <strong>Claude</strong>.';
+        if (guideCard) guideCard.className = 'bg-[#1b2230] rounded-2xl border border-amber-400/40 shadow-lg p-4 sm:p-5 space-y-3';
       }
     }
 
     function openApiKeyModal() {
+      selectedProvider = getStoredProvider();
+      selectAiProvider(selectedProvider);
       var input = document.getElementById('apiKeyInput');
-      try {
-        input.value = localStorage.getItem(STORAGE_KEY) || '';
-      } catch (e) {
-        input.value = '';
-      }
-      input.placeholder = isUsingBuiltinKey() ? 'Menggunakan API Key Built-in (opsional isi key lain)' : 'AIzaSy...';
+      input.value = getStoredApiKey();
       var testBox = document.getElementById('apiTestStatus');
       testBox.classList.add('hidden');
       var modal = document.getElementById('apiKeyModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      setTimeout(function () { input.focus(); }, 20);
+      setTimeout(function () { input.focus(); }, 30);
     }
 
     function closeApiKeyModal() {
@@ -784,17 +902,17 @@
 
     function saveApiKey() {
       var val = document.getElementById('apiKeyInput').value.trim();
-      if (!val) {
-        showToast('Masukkan Gemini API Key yang valid terlebih dahulu.', 'error');
+      if (!val || val.length < 12) {
+        showToast('Masukkan kode API Key yang valid terlebih dahulu.', 'error');
         return;
       }
-      if (!setStoredApiKey(val)) {
+      if (!setStoredApiKey(val, selectedProvider)) {
         showToast('Browser memblokir penyimpanan localStorage.', 'error');
         return;
       }
       updateApiKeyUI();
       closeApiKeyModal();
-      showToast('Gemini API Key berhasil disimpan di browser Anda.', 'success');
+      showToast('API Key ' + PROVIDER_GUIDES[selectedProvider].name + ' berhasil disimpan di browser Anda!', 'success');
     }
 
     function removeApiKey() {
@@ -802,74 +920,118 @@
       document.getElementById('apiKeyInput').value = '';
       updateApiKeyUI();
       closeApiKeyModal();
-      showToast('Gemini API Key telah dihapus dari browser.', 'info');
+      showToast('API Key telah dihapus dari browser Anda.', 'info');
     }
 
-    async function testGeminiApiKey() {
-      var inputVal = document.getElementById('apiKeyInput').value.trim();
-      var key = inputVal || getStoredApiKey();
+    async function testActiveApiKey() {
+      var key = document.getElementById('apiKeyInput').value.trim() || getStoredApiKey();
       var box = document.getElementById('apiTestStatus');
       var btn = document.getElementById('testApiBtn');
       if (!key) {
-        box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800';
-        box.textContent = 'Masukkan API Key terlebih dahulu sebelum mengetes.';
+        box.className = 'rounded-xl p-3 text-xs font-medium border bg-rose-500/15 border-rose-400/30 text-rose-200';
+        box.textContent = 'Tempel (paste) API Key Anda terlebih dahulu sebelum menekan Tes Koneksi.';
         box.classList.remove('hidden');
         return;
       }
 
       btn.disabled = true;
       btn.textContent = 'Mengetes...';
-      box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-indigo-50 border-indigo-200 text-indigo-800';
-      box.textContent = 'Menghubungi Google AI Studio (menguji model gratis)...';
+      box.className = 'rounded-xl p-3 text-xs font-medium border bg-indigo-500/15 border-indigo-400/30 text-indigo-200';
+      box.textContent = 'Menghubungi server ' + PROVIDER_GUIDES[selectedProvider].name + '...';
       box.classList.remove('hidden');
 
-      var lastErr = '';
-      for (var i = 0; i < AUTO_FALLBACK_MODELS.length; i++) {
-        var modelId = AUTO_FALLBACK_MODELS[i];
-        try {
-          var res = await fetch(
-            'https://generativelanguage.googleapis.com/v1beta/models/' + modelId + ':generateContent?key=' + encodeURIComponent(key),
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: 'Balas hanya dengan kata: OK' }] }],
-                generationConfig: { maxOutputTokens: 10 }
-              })
+      try {
+        if (selectedProvider === 'gemini') {
+          var lastErr = '';
+          for (var i = 0; i < GEMINI_FALLBACK_MODELS.length; i++) {
+            var modelId = GEMINI_FALLBACK_MODELS[i];
+            var res = await fetch(
+              'https://generativelanguage.googleapis.com/v1beta/models/' + modelId + ':generateContent?key=' + encodeURIComponent(key),
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: 'Balas hanya dengan kata: OK' }] }],
+                  generationConfig: { maxOutputTokens: 10 }
+                })
+              }
+            );
+            var data = await res.json().catch(function () { return null; });
+            if (res.ok) {
+              box.className = 'rounded-xl p-3 text-xs font-medium border bg-emerald-500/15 border-emerald-400/30 text-emerald-200';
+              box.textContent = 'Koneksi Berhasil! API Key Google Gemini Anda aktif (Model: ' + modelId + ').';
+              return;
             }
-          );
-          var data = await res.json().catch(function () { return null; });
-          if (res.ok) {
-            box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800';
-            box.textContent = 'Berhasil terhubung! API Key aktif dan merespons lewat model: ' + modelId;
-            btn.disabled = false;
-            btn.textContent = 'Tes Koneksi';
-            return;
+            lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+            if (res.status === 400 || res.status === 401 || res.status === 403) break;
           }
-          lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
-          if (res.status === 400 || res.status === 401 || res.status === 403) break;
-        } catch (e) {
-          lastErr = e.message || 'Gagal terhubung ke jaringan.';
+          throw new Error(lastErr);
+        } else if (selectedProvider === 'openai') {
+          var oaRes = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + key
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              messages: [{ role: 'user', content: 'Reply OK' }],
+              max_tokens: 5
+            })
+          });
+          var oaData = await oaRes.json().catch(function () { return null; });
+          if (!oaRes.ok) {
+            throw new Error((oaData && oaData.error && oaData.error.message) ? oaData.error.message : ('HTTP ' + oaRes.status));
+          }
+          box.className = 'rounded-xl p-3 text-xs font-medium border bg-emerald-500/15 border-emerald-400/30 text-emerald-200';
+          box.textContent = 'Koneksi Berhasil! API Key ChatGPT (OpenAI) Anda aktif dan siap digunakan.';
+        } else if (selectedProvider === 'claude') {
+          var clRes = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': key,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model: 'claude-3-5-sonnet-latest',
+              max_tokens: 10,
+              messages: [{ role: 'user', content: 'Reply OK' }]
+            })
+          });
+          var clData = await clRes.json().catch(function () { return null; });
+          if (!clRes.ok) {
+            throw new Error((clData && clData.error && clData.error.message) ? clData.error.message : ('HTTP ' + clRes.status));
+          }
+          box.className = 'rounded-xl p-3 text-xs font-medium border bg-emerald-500/15 border-emerald-400/30 text-emerald-200';
+          box.textContent = 'Koneksi Berhasil! API Key Claude (Anthropic) Anda aktif dan siap digunakan.';
         }
+      } catch (e) {
+        box.className = 'rounded-xl p-3 text-xs font-medium border bg-rose-500/15 border-rose-400/30 text-rose-200';
+        box.textContent = 'Koneksi gagal: ' + (e.message || 'Periksa kembali API Key Anda.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tes Koneksi';
       }
-
-      box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800';
-      box.textContent = 'Koneksi gagal: ' + lastErr;
-      btn.disabled = false;
-      btn.textContent = 'Tes Koneksi';
     }
 
     function showToast(msg, type) {
       var banner = document.getElementById('toastBanner');
       var textEl = document.getElementById('toastText');
       textEl.textContent = msg;
-      banner.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+      banner.classList.remove(
+        'hidden',
+        'bg-rose-500/15', 'border-rose-400/40', 'text-rose-200',
+        'bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200',
+        'bg-indigo-500/15', 'border-indigo-400/40', 'text-indigo-200'
+      );
       if (type === 'error') {
-        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        banner.classList.add('bg-rose-500/15', 'border-rose-400/40', 'text-rose-200');
       } else if (type === 'success') {
-        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        banner.classList.add('bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200');
       } else {
-        banner.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+        banner.classList.add('bg-indigo-500/15', 'border-indigo-400/40', 'text-indigo-200');
       }
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, type === 'error' ? 8000 : 5000);
@@ -880,7 +1042,7 @@
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
-    // Unified File Upload Gallery (No pre-labeled instrument slots)
+    // Unified File Upload Gallery
     function renderUploadedFiles() {
       var container = document.getElementById('uploadedFilesContainer');
       var clearBtn = document.getElementById('clearAllUploadsBtn');
@@ -895,18 +1057,18 @@
       if (clearBtn) clearBtn.classList.remove('hidden');
       container.innerHTML = uploadedFilesList.map(function (item, idx) {
         return '' +
-          '<div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40">' +
+          '<div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-indigo-400/30 bg-indigo-500/10">' +
           '<div class="flex items-center gap-2.5 min-w-0">' +
-          '<img src="' + item.dataUrl + '" alt="' + escapeHtml(item.fileName) + '" class="w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />' +
+          '<img src="' + item.dataUrl + '" alt="' + escapeHtml(item.fileName) + '" class="w-12 h-12 rounded-lg object-cover border border-slate-600 bg-white shrink-0" />' +
           '<div class="min-w-0">' +
           '<div class="flex items-center gap-1.5">' +
-          '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white">Spektrum #' + (idx + 1) + '</span>' +
+          '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">Spektrum #' + (idx + 1) + '</span>' +
           '<span class="text-[10px] font-mono text-slate-400">' + item.sizeKb + ' KB</span>' +
           '</div>' +
-          '<p class="text-[11px] font-medium text-slate-700 truncate mt-0.5">' + escapeHtml(item.fileName) + '</p>' +
+          '<p class="text-[11px] font-medium text-slate-200 truncate mt-0.5">' + escapeHtml(item.fileName) + '</p>' +
           '</div>' +
           '</div>' +
-          '<button onclick="removeUploadedFile(' + idx + ')" title="Hapus gambar" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-100 transition shrink-0 cursor-pointer">Hapus</button>' +
+          '<button onclick="removeUploadedFile(' + idx + ')" title="Hapus gambar" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400 hover:bg-rose-500/20 transition shrink-0 cursor-pointer">Hapus</button>' +
           '</div>';
       }).join('');
     }
@@ -994,15 +1156,15 @@
 
     function handleDragOver(e) {
       e.preventDefault();
-      document.getElementById('masterDropzone').classList.add('border-indigo-500', 'bg-indigo-50');
+      document.getElementById('masterDropzone').classList.add('border-indigo-400', 'bg-indigo-950/40');
     }
     function handleDragLeave(e) {
       e.preventDefault();
-      document.getElementById('masterDropzone').classList.remove('border-indigo-500', 'bg-indigo-50');
+      document.getElementById('masterDropzone').classList.remove('border-indigo-400', 'bg-indigo-950/40');
     }
     function handleMasterDrop(e) {
       e.preventDefault();
-      document.getElementById('masterDropzone').classList.remove('border-indigo-500', 'bg-indigo-50');
+      document.getElementById('masterDropzone').classList.remove('border-indigo-400', 'bg-indigo-950/40');
       if (e.dataTransfer && e.dataTransfer.files) handleMasterFiles(e.dataTransfer.files);
     }
     function removeUploadedFile(idx) {
@@ -1019,21 +1181,21 @@
       var panel = document.getElementById('resultsPanel');
       if (!panel) return;
       panel.innerHTML = '' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center space-y-4">' +
-        '<div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 mx-auto flex items-center justify-center">' +
+        '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-8 text-center space-y-4">' +
+        '<div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 mx-auto flex items-center justify-center">' +
         '<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">' +
         '<path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />' +
         '</svg>' +
         '</div>' +
-        '<div class="max-w-lg mx-auto space-y-1.5">' +
-        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">Siap Menganalisis</span>' +
-        '<h3 class="text-base sm:text-lg font-extrabold text-slate-900">Unggah Spektra untuk Memulai Elusidasi Struktur</h3>' +
-        '<p class="text-xs text-slate-500 leading-relaxed">' +
-        'Hasil analisis akan menampilkan <strong>Nama Senyawa &amp; IUPAC</strong>, <strong>Struktur 2D</strong>, <strong>Rumus Molekul &amp; Massa Relatif (Mr / Ar penyusun)</strong>, <strong>Perhitungan DBE</strong>, <strong>Gugus Fungsi</strong>, <strong>Interpretasi Puncak Mendetail</strong>, serta <strong>Kesimpulan Ilmiah</strong>.' +
+        '<div class="max-w-lg mx-auto space-y-2">' +
+        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">Siap Menganalisis</span>' +
+        '<h3 class="text-base sm:text-lg font-extrabold text-white">Unggah Foto Spektra untuk Memulai Elusidasi Struktur</h3>' +
+        '<p class="text-xs text-slate-300 leading-relaxed">' +
+        'Hasil analisis akan menampilkan <strong class="text-white">Nama Senyawa &amp; IUPAC</strong>, <strong class="text-white">Struktur 2D</strong>, <strong class="text-white">Rumus Molekul &amp; Massa Relatif (Mr / Ar penyusun)</strong>, <strong class="text-white">Perhitungan DBE</strong>, <strong class="text-white">Gugus Fungsi</strong>, <strong class="text-white">Interpretasi Puncak Mendetail</strong>, serta <strong class="text-white">Kesimpulan Ilmiah</strong>.' +
         '</p>' +
         '</div>' +
         '<div class="pt-2 flex flex-wrap items-center justify-center gap-2">' +
-        '<button onclick="switchAppMode(\'edu\')" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition cursor-pointer">' +
+        '<button onclick="switchAppMode(\'edu\')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-teal-500/15 text-teal-300 border border-teal-400/30 hover:bg-teal-500/25 transition cursor-pointer">' +
         'Ingin Belajar Contoh Spektra Senyawa? Buka Modul Edukasi Interaktif →' +
         '</button>' +
         '</div>' +
@@ -1044,7 +1206,55 @@
       return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
-    async function callSingleGeminiModel(apiKey, modelId, parts) {
+    function buildElucidationPrompt() {
+      return [
+        'Anda adalah dosen/profesor ahli kimia organik dan spektroskopi (Identifikasi Senyawa Organik).',
+        'Kenali terlebih dahulu jenis instrumen pada setiap gambar spektra yang diberikan (FTIR, 1H NMR, 13C NMR, EI-MS, atau UV-Vis), lalu lakukan analisis elusidasi struktur secara mendalam, runtut, dan edukatif dalam Bahasa Indonesia.',
+        'Berikan interpretasi puncak yang sangat mendetail (bilangan gelombang/pergeseran kimia δ ppm/m/z/λmax, intensitas/multiplisitas/integrasi, jenis vibrasi/transisi elektronik/lingkungan kimia, serta alasan ilmiah mengapa puncak tersebut muncul di posisi tersebut).',
+        'Hitung massa molekul relatif (Mr) beserta rincian massa atom relatif (Ar) unsur penyusunnya, serta hitung DBE (Double Bond Equivalent = C - H/2 - X/2 + N/2 + 1).',
+        'Kembalikan HANYA JSON valid (tanpa markdown ```json) dengan struktur persis berikut:',
+        '{',
+        '  "nama_umum": "string",',
+        '  "nama_iupac": "string",',
+        '  "rumus_molekul": "string (contoh: C6H8O3)",',
+        '  "berat_molekul": "string (contoh: Mr = 128,13 g/mol (M+• = 128))",',
+        '  "rincian_ar_mr": "string rincian perhitungan Mr dari Ar atom penyusun, misal: (6 × Ar C 12,011) + (8 × Ar H 1,008) + (3 × Ar O 15,999) = 128,13 g/mol",',
+        '  "smiles": "string SMILES valid untuk render struktur 2D",',
+        '  "dbe": 3,',
+        '  "ringkasan_dbe": "string perhitungan dan penjabaran komponen DBE (jumlah cincin vs ikatan rangkap)",',
+        '  "skor_keyakinan": "string (contoh: 96%)",',
+        '  "daftar_gugus_fungsi": [ { "nama": "string", "bukti": "string bukti spesifik dari spektra" } ],',
+        '  "analisis_per_spektrum": [',
+        '    {',
+        '      "instrumen": "string (misal: FTIR, 1H NMR, 13C NMR, EI-MS, atau UV-Vis)",',
+        '      "puncak_kunci": "string daftar puncak utama terdeteksi",',
+        '      "detail_puncak": [ { "posisi": "string (misal: 1702 cm⁻¹ atau δ 7,51 ppm)", "assignment": "string gugus/proton/karbon terkait", "penjelasan_mendalam": "string alasan fisika-kimia & lingkungan elektronik" } ],',
+        '      "interpretasi": "string narasi sintesis menyeluruh untuk spektrum ini"',
+        '    }',
+        '  ],',
+        '  "jalur_fragmentasi_ms": [ { "mz": "string", "keterangan": "string" } ],',
+        '  "kesimpulan_komprehensif": "string kesimpulan dalam bentuk paragraf kalimat ilmiah yang menghubungkan seluruh bukti spektra menuju struktur final"',
+        '}'
+      ].join('\n');
+    }
+
+    function parseModelJsonOutput(rawText) {
+      var cleanedJson = (rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+      if (!cleanedJson) throw new Error('Model AI tidak mengembalikan data JSON.');
+      var parsed = JSON.parse(cleanedJson);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Format JSON hasil analisis tidak valid.');
+      }
+      return parsed;
+    }
+
+    async function callSingleGeminiModel(apiKey, modelId, promptText) {
+      var parts = [{ text: promptText }];
+      uploadedFilesList.forEach(function (item, idx) {
+        parts.push({ text: 'Gambar Spektrum #' + (idx + 1) + ' (' + item.fileName + ')' });
+        parts.push({ inlineData: { mimeType: item.mimeType, data: item.base64Data } });
+      });
+
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 70000) : null;
       try {
@@ -1054,60 +1264,102 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: parts }],
-            generationConfig: {
-              temperature: 0.15,
-              responseMimeType: 'application/json'
-            }
+            generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
           })
         };
         if (controller) fetchOptions.signal = controller.signal;
 
         var response = await fetch(endpoint, fetchOptions);
-        var rawBody = await response.text();
-        var payload = null;
-        if (rawBody) {
-          try { payload = JSON.parse(rawBody); } catch (_) { payload = null; }
-        }
-
+        var payload = await response.json().catch(function () { return null; });
         if (!response.ok) {
           var errMsg = (payload && payload.error && payload.error.message) ? payload.error.message : ('HTTP ' + response.status);
           var err = new Error(errMsg);
           err.status = response.status;
           throw err;
         }
-
-        if (!payload || !Array.isArray(payload.candidates) || payload.candidates.length === 0) {
-          var blockReason = payload && payload.promptFeedback && payload.promptFeedback.blockReason;
-          throw new Error(blockReason ? ('Permintaan diblokir: ' + blockReason) : 'Respons API kosong.');
-        }
-
-        var firstCandidate = payload.candidates[0];
-        var rawText = (firstCandidate.content && Array.isArray(firstCandidate.content.parts))
+        var firstCandidate = payload && Array.isArray(payload.candidates) ? payload.candidates[0] : null;
+        var rawText = (firstCandidate && firstCandidate.content && Array.isArray(firstCandidate.content.parts))
           ? firstCandidate.content.parts.map(function (p) { return p.text || ''; }).join('')
           : '';
-        var cleanedJson = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-        if (!cleanedJson) throw new Error('Model tidak mengembalikan data JSON.');
-
-        var parsedResult = JSON.parse(cleanedJson);
-        if (!parsedResult || typeof parsedResult !== 'object' || Array.isArray(parsedResult)) {
-          throw new Error('Format JSON hasil analisis tidak valid.');
-        }
-        return parsedResult;
+        return parseModelJsonOutput(rawText);
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
       }
     }
 
-    async function analyzeWithGemini() {
-      var apiKey = getStoredApiKey().trim();
+    async function callOpenAIModel(apiKey, promptText) {
+      var contentArr = [{ type: 'text', text: promptText }];
+      uploadedFilesList.forEach(function (item) {
+        contentArr.push({ type: 'image_url', image_url: { url: item.dataUrl } });
+      });
+
+      var res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o',
+          temperature: 0.15,
+          response_format: { type: 'json_object' },
+          messages: [{ role: 'user', content: contentArr }]
+        })
+      });
+      var payload = await res.json().catch(function () { return null; });
+      if (!res.ok) {
+        throw new Error((payload && payload.error && payload.error.message) ? payload.error.message : ('HTTP ' + res.status));
+      }
+      var rawText = payload && payload.choices && payload.choices[0] && payload.choices[0].message ? payload.choices[0].message.content : '';
+      return parseModelJsonOutput(rawText);
+    }
+
+    async function callClaudeModel(apiKey, promptText) {
+      var contentArr = [];
+      uploadedFilesList.forEach(function (item) {
+        contentArr.push({
+          type: 'image',
+          source: { type: 'base64', media_type: item.mimeType, data: item.base64Data }
+        });
+      });
+      contentArr.push({ type: 'text', text: promptText });
+
+      var res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-3-5-sonnet-latest',
+          max_tokens: 4096,
+          temperature: 0.15,
+          messages: [{ role: 'user', content: contentArr }]
+        })
+      });
+      var payload = await res.json().catch(function () { return null; });
+      if (!res.ok) {
+        throw new Error((payload && payload.error && payload.error.message) ? payload.error.message : ('HTTP ' + res.status));
+      }
+      var rawText = (payload && Array.isArray(payload.content))
+        ? payload.content.map(function (c) { return c.text || ''; }).join('')
+        : '';
+      return parseModelJsonOutput(rawText);
+    }
+
+    async function analyzeWithAI() {
+      var apiKey = getStoredApiKey();
+      var provider = getStoredProvider();
       if (!apiKey) {
         openApiKeyModal();
-        showToast('Masukkan Gemini API Key Anda terlebih dahulu untuk menganalisis foto spektra.', 'error');
+        showToast('Silakan masukkan API Key AI Anda terlebih dahulu (tersedia panduan gratis di layar).', 'error');
         return;
       }
 
       if (uploadedFilesList.length === 0) {
-        showToast('Unggah minimal 1 gambar spektra terlebih dahulu.', 'error');
+        showToast('Unggah minimal 1 foto spektra terlebih dahulu di kotak dropbox.', 'error');
         return;
       }
 
@@ -1118,85 +1370,47 @@
       hideToast();
 
       try {
-        var candidates = document.getElementById('candidateListInput').value.trim();
-        var manualNotes = document.getElementById('manualNotesInput').value.trim();
-
-        var systemPrompt = [
-          'Anda adalah dosen/profesor ahli kimia organik dan spektroskopi (Identifikasi Senyawa Organik).',
-          'Kenali terlebih dahulu jenis instrumen pada setiap gambar spektra yang diberikan (FTIR, 1H NMR, 13C NMR, EI-MS, atau UV-Vis), lalu lakukan analisis elusidasi struktur secara mendalam, runtut, dan edukatif dalam Bahasa Indonesia.',
-          'Berikan interpretasi puncak yang sangat mendetail (bilangan gelombang/pergeseran kimia δ ppm/m/z/λmax, intensitas/multiplisitas/integrasi, jenis vibrasi/transisi elektronik/lingkungan kimia, serta alasan ilmiah mengapa puncak tersebut muncul di posisi tersebut).',
-          'Hitung massa molekul relatif (Mr) beserta rincian massa atom relatif (Ar) unsur penyusunnya, serta hitung DBE (Double Bond Equivalent = C - H/2 - X/2 + N/2 + 1).',
-          candidates ? ('Daftar kandidat senyawa yang mungkin (evaluasi kecocokannya terhadap bukti spektra): ' + candidates) : 'Tidak ada daftar kandidat; tentukan senyawa secara terbuka dari bukti spektra.',
-          manualNotes ? ('Catatan tambahan dari pengguna: ' + manualNotes) : '',
-          'Kembalikan HANYA JSON valid (tanpa markdown ```json) dengan struktur persis berikut:',
-          '{',
-          '  "nama_umum": "string",',
-          '  "nama_iupac": "string",',
-          '  "rumus_molekul": "string (contoh: C6H8O3)",',
-          '  "berat_molekul": "string (contoh: Mr = 128,13 g/mol (M+• = 128))",',
-          '  "rincian_ar_mr": "string rincian perhitungan Mr dari Ar atom penyusun, misal: (6 × Ar C 12,011) + (8 × Ar H 1,008) + (3 × Ar O 15,999) = 128,13 g/mol",',
-          '  "smiles": "string SMILES valid untuk render struktur 2D",',
-          '  "dbe": 3,',
-          '  "ringkasan_dbe": "string perhitungan dan penjabaran komponen DBE (jumlah cincin vs ikatan rangkap)",',
-          '  "skor_keyakinan": "string (contoh: 96%)",',
-          '  "daftar_gugus_fungsi": [ { "nama": "string", "bukti": "string bukti spesifik dari spektra" } ],',
-          '  "analisis_per_spektrum": [',
-          '    {',
-          '      "instrumen": "string (misal: FTIR, 1H NMR, 13C NMR, EI-MS, atau UV-Vis)",',
-          '      "puncak_kunci": "string daftar puncak utama terdeteksi",',
-          '      "detail_puncak": [ { "posisi": "string (misal: 1702 cm⁻¹ atau δ 7,51 ppm)", "assignment": "string gugus/proton/karbon terkait", "penjelasan_mendalam": "string alasan fisika-kimia & lingkungan elektronik" } ],',
-          '      "interpretasi": "string narasi sintesis menyeluruh untuk spektrum ini"',
-          '    }',
-          '  ],',
-          '  "jalur_fragmentasi_ms": [ { "mz": "string", "keterangan": "string" } ],',
-          '  "kesimpulan_komprehensif": "string kesimpulan dalam bentuk paragraf kalimat ilmiah yang menghubungkan seluruh bukti spektra menuju struktur final"',
-          '}'
-        ].filter(Boolean).join('\n');
-
-        var parts = [{ text: systemPrompt }];
-        uploadedFilesList.forEach(function (item, idx) {
-          parts.push({ text: 'Gambar Spektrum #' + (idx + 1) + ' (' + item.fileName + ')' });
-          parts.push({
-            inlineData: {
-              mimeType: item.mimeType,
-              data: item.base64Data
-            }
-          });
-        });
-
-        var selectedMode = document.getElementById('modelSelect').value;
-        var modelQueue = selectedMode === 'auto' ? AUTO_FALLBACK_MODELS.slice() : [selectedMode];
-
+        var promptText = buildElucidationPrompt();
         var parsedResult = null;
-        var usedModel = null;
-        var errorsLog = [];
+        var usedModel = '';
 
-        for (var i = 0; i < modelQueue.length; i++) {
-          var modelId = modelQueue[i];
-          btnText.textContent = 'Menganalisis via ' + modelId + (i > 0 ? ' (fallback)...' : '...');
-          try {
-            parsedResult = await callSingleGeminiModel(apiKey, modelId, parts);
-            usedModel = modelId;
-            break;
-          } catch (err) {
-            var status = err.status || 0;
-            var msg = (err.name === 'AbortError') ? 'Timeout 70 detik' : (err.message || 'Error');
-            errorsLog.push(modelId + ': ' + msg);
-            if (status === 401 || status === 403 || (status === 400 && msg.toLowerCase().indexOf('api key') !== -1)) {
-              throw new Error('API Key tidak valid atau dibatasi (' + msg + '). Cek kembali kunci Anda di Google AI Studio.');
+        if (provider === 'gemini') {
+          var errorsLog = [];
+          for (var i = 0; i < GEMINI_FALLBACK_MODELS.length; i++) {
+            var modelId = GEMINI_FALLBACK_MODELS[i];
+            btnText.textContent = 'Menganalisis via ' + modelId + (i > 0 ? ' (fallback)...' : '...');
+            try {
+              parsedResult = await callSingleGeminiModel(apiKey, modelId, promptText);
+              usedModel = modelId;
+              break;
+            } catch (err) {
+              var status = err.status || 0;
+              var msg = (err.name === 'AbortError') ? 'Timeout 70 detik' : (err.message || 'Error');
+              errorsLog.push(modelId + ': ' + msg);
+              if (status === 401 || status === 403 || (status === 400 && msg.toLowerCase().indexOf('api key') !== -1)) {
+                throw new Error('API Key Gemini tidak valid (' + msg + '). Klik tombol Atur API Key di kanan atas.');
+              }
+              if (i < GEMINI_FALLBACK_MODELS.length - 1) {
+                await sleepMs(650);
+                continue;
+              }
+              throw new Error('Semua model Gemini sedang sibuk/limit. Detail: ' + errorsLog.join(' | '));
             }
-            if (i < modelQueue.length - 1) {
-              await sleepMs(700);
-              continue;
-            }
-            throw new Error('Semua model sedang sibuk/limit. Detail: ' + errorsLog.join(' | '));
           }
+        } else if (provider === 'openai') {
+          btnText.textContent = 'Menganalisis via ChatGPT (GPT-4o)...';
+          parsedResult = await callOpenAIModel(apiKey, promptText);
+          usedModel = 'OpenAI GPT-4o';
+        } else if (provider === 'claude') {
+          btnText.textContent = 'Menganalisis via Claude 3.5 Sonnet...';
+          parsedResult = await callClaudeModel(apiKey, promptText);
+          usedModel = 'Claude 3.5 Sonnet';
         }
 
         lastUsedModel = usedModel;
         activeDetailTab = 0;
         renderElucidationResults(parsedResult);
-        showToast('Analisis spektra selesai menggunakan model ' + usedModel + '!', 'success');
+        showToast('Analisis spektra selesai menggunakan ' + usedModel + '!', 'success');
       } catch (err) {
         console.error(err);
         showToast('Gagal menganalisis spektra: ' + (err && err.message ? err.message : 'Kesalahan tidak dikenal.'), 'error');
@@ -1252,7 +1466,7 @@
         var isAct = idx === activeDetailTab;
         return '' +
           '<button onclick="switchDetailTab(' + idx + ')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ' +
-          (isAct ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '">' +
+          (isAct ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-800 text-slate-300 hover:bg-slate-700') + '">' +
           escapeHtml(sp.instrumen) +
           '</button>';
       }).join('');
@@ -1263,27 +1477,27 @@
       var detailsList = Array.isArray(activeSpec.detail_puncak) ? activeSpec.detail_puncak : [];
       var detailsTableHtml = detailsList.length > 0
         ? '<div class="mt-3 space-y-2">' +
-          '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rincian Analisis Puncak &amp; Lingkungan Kimia:</div>' +
+          '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rincian Analisis Puncak &amp; Lingkungan Kimia:</div>' +
           detailsList.map(function (pk) {
             return '' +
-              '<div class="p-3 rounded-xl bg-white border border-slate-200/90 space-y-1">' +
+              '<div class="p-3 rounded-xl bg-[#1b2230] border border-slate-700 space-y-1">' +
               '<div class="flex flex-wrap items-center justify-between gap-2">' +
-              '<span class="font-mono text-xs font-extrabold text-indigo-700">' + escapeHtml(pk.posisi) + '</span>' +
-              '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800">' + escapeHtml(pk.assignment) + '</span>' +
+              '<span class="font-mono text-xs font-extrabold text-indigo-300">' + escapeHtml(pk.posisi) + '</span>' +
+              '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">' + escapeHtml(pk.assignment) + '</span>' +
               '</div>' +
-              '<p class="text-xs text-slate-600 leading-relaxed">' + escapeHtml(pk.penjelasan_mendalam) + '</p>' +
+              '<p class="text-xs text-slate-300 leading-relaxed">' + escapeHtml(pk.penjelasan_mendalam) + '</p>' +
               '</div>';
           }).join('') +
           '</div>'
         : '';
 
       return '' +
-        '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">' +
+        '<div class="p-4 rounded-2xl bg-[#141821] border border-slate-700 space-y-2.5">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<span class="text-xs font-extrabold text-slate-900">' + escapeHtml(activeSpec.instrumen) + '</span>' +
-        '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-100 text-indigo-800">' + escapeHtml(activeSpec.puncak_kunci) + '</span>' +
+        '<span class="text-xs font-extrabold text-white">' + escapeHtml(activeSpec.instrumen) + '</span>' +
+        '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">' + escapeHtml(activeSpec.puncak_kunci) + '</span>' +
         '</div>' +
-        '<p class="text-xs text-slate-700 leading-relaxed">' + escapeHtml(activeSpec.interpretasi) + '</p>' +
+        '<p class="text-xs text-slate-300 leading-relaxed">' + escapeHtml(activeSpec.interpretasi) + '</p>' +
         detailsTableHtml +
         '</div>';
     }
@@ -1327,32 +1541,32 @@
       var dbeCheckBadge = '';
       if (calcDbe !== null) {
         if (!isNaN(aiDbeNum) && Math.abs(calcDbe - aiDbeNum) < 0.01) {
-          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">DBE Terverifikasi Matematis (' + calcDbe + ')</span>';
+          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">DBE Terverifikasi (' + calcDbe + ')</span>';
         } else {
-          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">DBE Matematis Rumus = ' + calcDbe + '</span>';
+          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">DBE Matematis = ' + calcDbe + '</span>';
         }
       }
 
       var groupsHtml = groupsList.map(function (g, idx) {
         return '' +
-          '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex items-start gap-2.5">' +
+          '<div class="p-3 rounded-xl bg-[#141821] border border-slate-700 flex items-start gap-2.5">' +
           '<span class="w-5 h-5 rounded-md bg-indigo-600 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
           '<div class="min-w-0">' +
-          '<div class="text-xs font-bold text-slate-900">' + escapeHtml(g.nama) + '</div>' +
-          '<div class="text-[11px] text-slate-600 mt-0.5 leading-snug">' + escapeHtml(g.bukti) + '</div>' +
+          '<div class="text-xs font-bold text-white">' + escapeHtml(g.nama) + '</div>' +
+          '<div class="text-[11px] text-slate-400 mt-0.5 leading-snug">' + escapeHtml(g.bukti) + '</div>' +
           '</div>' +
           '</div>';
       }).join('');
 
       var msPathwayHtml = msList.length > 0
-        ? '<div class="pt-3 border-t border-slate-100">' +
-        '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Jalur Fragmentasi Spektrum Massa (MS)</div>' +
+        ? '<div class="pt-3 border-t border-slate-700/70">' +
+        '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Jalur Fragmentasi Spektrum Massa (MS)</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
         msList.map(function (frag) {
           return '' +
-            '<div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/80">' +
-            '<div class="font-mono text-xs font-extrabold text-rose-700">' + escapeHtml(frag.mz) + '</div>' +
-            '<div class="text-[11px] text-slate-700 mt-0.5">' + escapeHtml(frag.keterangan) + '</div>' +
+            '<div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-400/30">' +
+            '<div class="font-mono text-xs font-extrabold text-rose-300">' + escapeHtml(frag.mz) + '</div>' +
+            '<div class="text-[11px] text-slate-300 mt-0.5">' + escapeHtml(frag.keterangan) + '</div>' +
             '</div>';
         }).join('') +
         '</div>' +
@@ -1361,77 +1575,77 @@
 
       panel.innerHTML = '' +
         '<!-- 1. IDENTITY, 2D STRUCTURE, FORMULA, MR/AR & DBE -->' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">' +
+        '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-700/70">' +
         '<div class="flex flex-wrap items-center gap-2">' +
-        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">' +
-        'Hasil Elusidasi (' + escapeHtml(lastUsedModel || 'Gemini AI') + ')' +
+        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">' +
+        'Hasil Elusidasi (' + escapeHtml(lastUsedModel || 'AI') + ')' +
         '</span>' +
-        '<span class="text-xs font-mono font-semibold text-slate-500">Keyakinan: ' + escapeHtml(data.skor_keyakinan || 'Tinggi') + '</span>' +
+        '<span class="text-xs font-mono font-semibold text-slate-400">Keyakinan: ' + escapeHtml(data.skor_keyakinan || 'Tinggi') + '</span>' +
         dbeCheckBadge +
         '</div>' +
-        '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-900 text-amber-300">DBE = ' + escapeHtml(calcDbe !== null ? calcDbe : (data.dbe !== undefined && data.dbe !== null ? data.dbe : '-')) + '</span>' +
+        '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#11151c] text-amber-300 border border-slate-700">DBE = ' + escapeHtml(calcDbe !== null ? calcDbe : (data.dbe !== undefined && data.dbe !== null ? data.dbe : '-')) + '</span>' +
         '</div>' +
 
         '<div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">' +
         '<div class="md:col-span-7 space-y-2.5">' +
         '<div>' +
-        '<div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Senyawa Teridentifikasi</div>' +
-        '<h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">' + escapeHtml(data.nama_umum || '-') + '</h2>' +
-        '<p class="text-xs font-medium text-slate-500 mt-0.5">Nama IUPAC: <strong class="text-slate-800">' + escapeHtml(data.nama_iupac || '-') + '</strong></p>' +
+        '<div class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Senyawa Teridentifikasi</div>' +
+        '<h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">' + escapeHtml(data.nama_umum || '-') + '</h2>' +
+        '<p class="text-xs font-medium text-slate-400 mt-0.5">Nama IUPAC: <strong class="text-slate-200">' + escapeHtml(data.nama_iupac || '-') + '</strong></p>' +
         '</div>' +
 
         '<div class="grid grid-cols-2 gap-2 pt-1">' +
-        '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
+        '<div class="p-2.5 rounded-xl bg-[#141821] border border-slate-700">' +
         '<div class="text-[10px] font-bold uppercase text-slate-400">Rumus Molekul</div>' +
-        '<div class="font-mono text-sm font-extrabold text-slate-900 mt-0.5">' + escapeHtml(data.rumus_molekul || '-') + '</div>' +
+        '<div class="font-mono text-sm font-extrabold text-white mt-0.5">' + escapeHtml(data.rumus_molekul || '-') + '</div>' +
         '</div>' +
-        '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
+        '<div class="p-2.5 rounded-xl bg-[#141821] border border-slate-700">' +
         '<div class="text-[10px] font-bold uppercase text-slate-400">Berat Molekul (Mr)</div>' +
-        '<div class="font-mono text-xs font-extrabold text-slate-900 mt-1">' + escapeHtml(data.berat_molekul || '-') + '</div>' +
+        '<div class="font-mono text-xs font-extrabold text-white mt-1">' + escapeHtml(data.berat_molekul || '-') + '</div>' +
         '</div>' +
         '</div>' +
 
         (data.rincian_ar_mr
-          ? '<div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 text-[11px] text-slate-700">' +
-            '<span class="font-bold text-indigo-900">Rincian Ar &amp; Mr: </span>' +
+          ? '<div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-[11px] text-slate-300">' +
+            '<span class="font-bold text-indigo-300">Rincian Ar &amp; Mr: </span>' +
             '<span class="font-mono">' + escapeHtml(data.rincian_ar_mr) + '</span>' +
             '</div>'
           : '') +
 
-        '<div class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">' +
-        '<span class="font-mono font-bold text-amber-400 block mb-0.5">Analisis Ketidakjenuhan (DBE):</span>' +
+        '<div class="p-3 rounded-xl bg-[#11151c] border border-slate-700 text-slate-200 text-xs leading-relaxed">' +
+        '<span class="font-mono font-bold text-amber-300 block mb-0.5">Analisis Ketidakjenuhan (DBE):</span>' +
         escapeHtml(data.ringkasan_dbe || '-') +
         '</div>' +
         '</div>' +
 
-        '<div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-3 flex flex-col items-center justify-center">' +
-        '<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Struktur 2D Molekul</div>' +
+        '<div class="md:col-span-5 bg-slate-100 rounded-2xl border border-slate-600 p-3 flex flex-col items-center justify-center">' +
+        '<div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Struktur 2D Molekul</div>' +
         '<canvas id="smiles2dCanvas" width="320" height="220" class="max-w-full h-auto"></canvas>' +
         '<div id="smilesFallbackBox" class="hidden py-8 px-4 text-center">' +
         '<div class="text-xs font-bold text-slate-700">Struktur 2D (SMILES)</div>' +
         '<div class="font-mono text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 mt-2 break-all">' + escapeHtml(data.smiles || '-') + '</div>' +
         '</div>' +
-        '<div class="text-[10px] font-mono text-slate-400 mt-1 truncate max-w-full">SMILES: ' + escapeHtml(data.smiles || '-') + '</div>' +
+        '<div class="text-[10px] font-mono text-slate-500 mt-1 truncate max-w-full">SMILES: ' + escapeHtml(data.smiles || '-') + '</div>' +
         '</div>' +
         '</div>' +
         '</div>' +
 
         '<!-- 2. FUNCTIONAL GROUPS -->' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card">' +
+        '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card">' +
         '<div class="flex items-center justify-between mb-3">' +
-        '<h3 class="text-sm font-extrabold text-slate-900">Gugus Fungsi &amp; Fragmen Struktural Teridentifikasi</h3>' +
-        '<span class="text-[11px] font-mono text-slate-500">' + groupsList.length + ' Gugus</span>' +
+        '<h3 class="text-sm font-extrabold text-white">Gugus Fungsi &amp; Fragmen Struktural Teridentifikasi</h3>' +
+        '<span class="text-[11px] font-mono text-slate-400">' + groupsList.length + ' Gugus</span>' +
         '</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + groupsHtml + '</div>' +
         '</div>' +
 
         '<!-- 3. DETAILED PEAK INTERPRETATION PER SPECTRUM -->' +
-        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card space-y-4">' +
+        '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card space-y-4">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
         '<div>' +
-        '<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Pembahasan Mendetail Per Instrumen</span>' +
-        '<h3 class="text-sm font-extrabold text-slate-900">Interpretasi Puncak Kunci &amp; Pola Fragmentasi</h3>' +
+        '<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Pembahasan Mendetail Per Instrumen</span>' +
+        '<h3 class="text-sm font-extrabold text-white">Interpretasi Puncak Kunci &amp; Pola Fragmentasi</h3>' +
         '</div>' +
         '<div id="detailTabButtons" class="flex flex-wrap gap-1.5 no-print">' + renderTabsButtonsHtml(spectraList) + '</div>' +
         '</div>' +
@@ -1447,11 +1661,11 @@
         msPathwayHtml +
         '</div>' +
 
-        '<!-- 4. SCIENTIFIC CONCLUSION IN PROSE (NO 30-SECOND SHORTCUT) -->' +
-        '<div class="bg-white rounded-2xl border-2 border-slate-900 shadow-sm p-5 print-card anim-card">' +
-        '<span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Pertanggungjawaban Ilmiah</span>' +
-        '<h3 class="text-sm font-extrabold text-slate-900">Kesimpulan Elusidasi Struktur</h3>' +
-        '<p class="text-xs text-slate-700 leading-relaxed mt-2">' + escapeHtml(data.kesimpulan_komprehensif || '-') + '</p>' +
+        '<!-- 4. SCIENTIFIC CONCLUSION IN PROSE -->' +
+        '<div class="bg-[#1b2230] rounded-2xl border-2 border-indigo-500/40 shadow-lg p-5 print-card anim-card">' +
+        '<span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Pertanggungjawaban Ilmiah</span>' +
+        '<h3 class="text-sm font-extrabold text-white">Kesimpulan Elusidasi Struktur</h3>' +
+        '<p class="text-xs text-slate-300 leading-relaxed mt-2">' + escapeHtml(data.kesimpulan_komprehensif || '-') + '</p>' +
         '</div>';
 
       if (smilesRenderTimer) clearTimeout(smilesRenderTimer);
@@ -1469,7 +1683,6 @@
     var activePart = 'CO';
     var selectedPeakByCompound = {};
 
-    // Helper generator for generic annotated spectrum charts (UV, IR, MS, 1H NMR, 13C NMR)
     function buildGenericUVSVG(cfg, activeId, interactive) {
       var mapX = function (nm) { return 65 + ((nm - 200) / 140) * 600; };
       var mapY = function (abs) { return 285 - (abs / 1.2) * 245; };
@@ -2484,10 +2697,10 @@
         return '' +
           '<button onclick="selectEduCompound(\'' + key + '\')" class="p-2.5 rounded-xl border text-left transition cursor-pointer ' +
           (isAct
-            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-            : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300') + '">' +
+            ? 'bg-indigo-600 text-white border-indigo-400 shadow-sm'
+            : 'bg-[#141821] text-slate-200 border-slate-700 hover:bg-slate-800 hover:border-indigo-400/50') + '">' +
           '<div class="text-xs font-extrabold truncate">' + escapeHtml(comp.name) + '</div>' +
-          '<div class="font-mono text-[10px] mt-0.5 ' + (isAct ? 'text-amber-300' : 'text-slate-500') + '">' + escapeHtml(comp.formula) + '</div>' +
+          '<div class="font-mono text-[10px] mt-0.5 ' + (isAct ? 'text-amber-200' : 'text-slate-400') + '">' + escapeHtml(comp.formula) + '</div>' +
           '</button>';
       }).join('');
     }
@@ -2547,7 +2760,7 @@
       var grp = comp.groups.find(function (g) { return g.key === groupKey; }) || comp.groups[0];
       document.getElementById('modal-group-number').textContent = comp.name + ' • Gugus ' + grp.num + ' / ' + comp.groups.length;
       var badgeEl = document.getElementById('modal-group-badge');
-      badgeEl.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800';
+      badgeEl.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
       badgeEl.textContent = grp.count;
       document.getElementById('modal-group-title').textContent = grp.name;
       document.getElementById('modal-group-desc').textContent = grp.desc;
@@ -2556,22 +2769,22 @@
       document.getElementById('modal-spectra-body').innerHTML = grp.refs.map(function (ref, idx) {
         var specObj = comp.spectra[ref.spec];
         var pkObj = specObj.peaks.find(function (p) { return p.id === ref.peakId; }) || specObj.peaks[0];
-        return '<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">' +
+        return '<div class="rounded-2xl border border-slate-700 bg-[#141821] p-4 space-y-3">' +
           '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<div class="flex items-center gap-2">' +
           '<span class="w-6 h-6 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold flex items-center justify-center">' + (idx + 1) + '</span>' +
-          '<h4 class="text-sm font-extrabold text-slate-900">' + specNames[ref.spec] + ' (' + escapeHtml(specObj.source) + ')</h4>' +
+          '<h4 class="text-sm font-extrabold text-white">' + specNames[ref.spec] + ' (' + escapeHtml(specObj.source) + ')</h4>' +
           '</div>' +
-          '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-100 text-rose-800 border border-rose-200">' + escapeHtml(pkObj.label) + '</span>' +
+          '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">' + escapeHtml(pkObj.label) + '</span>' +
           '</div>' +
-          '<div class="bg-white rounded-xl border border-slate-200 p-2">' + renderSpectrumSVGForEdu(activeEduCompoundKey, ref.spec, false, pkObj.id) + '</div>' +
-          '<p class="text-xs text-slate-700 leading-relaxed bg-white rounded-xl p-3 border border-slate-200/80"><strong class="text-slate-900">Analisis Puncak:</strong> ' + escapeHtml(pkObj.why) + '</p>' +
+          '<div class="bg-white rounded-xl border border-slate-600 p-2">' + renderSpectrumSVGForEdu(activeEduCompoundKey, ref.spec, false, pkObj.id) + '</div>' +
+          '<p class="text-xs text-slate-300 leading-relaxed bg-[#1b2230] rounded-xl p-3 border border-slate-700"><strong class="text-white">Analisis Puncak:</strong> ' + escapeHtml(pkObj.why) + '</p>' +
           '</div>';
       }).join('');
 
       var tabLabels = { uv: 'Buka Tab 1: UV-Vis', ir: 'Buka Tab 2: FTIR', ms: 'Buka Tab 3: EI-MS', nmr: 'Buka Tab 4: ¹H NMR', cnmr: 'Buka Tab 5: ¹³C NMR' };
       document.getElementById('modal-jump-buttons').innerHTML = grp.refs.map(function (ref) {
-        return '<button onclick="closeGroupModal(); getCompoundState(\'' + activeEduCompoundKey + '\')[\'' + ref.spec + '\']=\'' + ref.peakId + '\'; switchEduTab(\'' + ref.spec + '\');" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer">' + tabLabels[ref.spec] + ' ↗</button>';
+        return '<button onclick="closeGroupModal(); getCompoundState(\'' + activeEduCompoundKey + '\')[\'' + ref.spec + '\']=\'' + ref.peakId + '\'; switchEduTab(\'' + ref.spec + '\');" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-rose-600 transition cursor-pointer">' + tabLabels[ref.spec] + ' ↗</button>';
       }).join('');
 
       var modal = document.getElementById('group-spectra-modal');
@@ -2592,11 +2805,11 @@
       document.querySelectorAll('.edu-tab-btn').forEach(function (btn) {
         var t = btn.getAttribute('data-edu-tab');
         if (t === tab) {
-          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow-sm';
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-indigo-600 text-white shadow-sm';
         } else if (t === 'all') {
-          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200';
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-teal-300 bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/30';
         } else {
-          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900';
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-300 hover:bg-slate-800 hover:text-white';
         }
       });
 
@@ -2622,11 +2835,11 @@
       var txt = document.getElementById('annoBtnText');
       var dot = document.getElementById('annoDot');
       if (showAnnotations) {
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm cursor-pointer';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 transition shadow-sm cursor-pointer';
         txt.textContent = 'Anotasi: AKTIF';
         dot.classList.remove('hidden');
       } else {
-        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-white hover:bg-slate-800 transition shadow-sm cursor-pointer';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition shadow-sm cursor-pointer';
         txt.textContent = 'Anotasi: TERSEMBUNYI';
         dot.classList.add('hidden');
       }
@@ -2637,7 +2850,7 @@
     function renderEduOverview() {
       var comp = EDU_LIBRARY[activeEduCompoundKey];
       document.getElementById('edu-overview-title').textContent = 'Struktur 2D ' + comp.name + ' (' + comp.iupac + ')';
-      document.getElementById('edu-overview-footer-left').innerHTML = 'Total teridentifikasi: <strong class="text-slate-800">' + comp.groups.length + ' Kelompok Gugus Fungsi / Fitur Utama</strong>';
+      document.getElementById('edu-overview-footer-left').innerHTML = 'Total teridentifikasi: <strong class="text-slate-200">' + comp.groups.length + ' Kelompok Gugus Fungsi / Fitur Utama</strong>';
       document.getElementById('edu-overview-footer-right').textContent = comp.footerNote;
       document.getElementById('edu-identity-heading').textContent = 'Rumus ' + comp.formula + ' • BM ' + comp.mw;
       document.getElementById('edu-dbe-badge').textContent = 'DBE = ' + comp.dbe;
@@ -2650,16 +2863,16 @@
       document.getElementById('functional-group-list').innerHTML = comp.groups.map(function (grp) {
         var isSel = grp.key === activePart;
         return '<button onclick="openGroupModal(\'' + grp.key + '\')" class="w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-start gap-3 group ' +
-          (isSel ? 'bg-slate-50 border-rose-300 border-2 shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300') + '">' +
-          '<span class="w-6 h-6 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">' + grp.num + '</span>' +
+          (isSel ? 'bg-[#141821] border-rose-400/60 border-2 shadow-sm' : 'bg-[#141821] border-slate-700 hover:bg-slate-800 hover:border-slate-500') + '">' +
+          '<span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">' + grp.num + '</span>' +
           '<div class="flex-1 min-w-0">' +
           '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
-          '<span class="text-xs font-bold text-slate-900 group-hover:text-rose-700 transition">' + escapeHtml(grp.name) + '</span>' +
-          '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-800">' + escapeHtml(grp.count) + '</span>' +
+          '<span class="text-xs font-bold text-white group-hover:text-rose-300 transition">' + escapeHtml(grp.name) + '</span>' +
+          '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">' + escapeHtml(grp.count) + '</span>' +
           '</div>' +
-          '<p class="text-[11px] text-slate-500 mt-1 leading-snug">' + escapeHtml(grp.summary) + '</p>' +
+          '<p class="text-[11px] text-slate-400 mt-1 leading-snug">' + escapeHtml(grp.summary) + '</p>' +
           '</div>' +
-          '<span class="text-xs font-bold text-slate-400 group-hover:text-rose-600 self-center shrink-0">Spektra ↗</span>' +
+          '<span class="text-xs font-bold text-slate-400 group-hover:text-rose-400 self-center shrink-0">Spektra ↗</span>' +
           '</button>';
       }).join('');
     }
@@ -2685,9 +2898,9 @@
       if (specType === 'ms' && Array.isArray(data.pathway)) {
         msBox.classList.remove('hidden');
         document.getElementById('ms-pathway-cards').innerHTML = data.pathway.map(function (step) {
-          return '<div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">' +
-            '<div class="font-mono font-extrabold text-rose-700 text-xs">' + escapeHtml(step.mz) + '</div>' +
-            '<div class="text-[11px] text-slate-600 mt-0.5">' + escapeHtml(step.desc) + '</div>' +
+          return '<div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-400/30">' +
+            '<div class="font-mono font-extrabold text-rose-300 text-xs">' + escapeHtml(step.mz) + '</div>' +
+            '<div class="text-[11px] text-slate-300 mt-0.5">' + escapeHtml(step.desc) + '</div>' +
             '</div>';
         }).join('');
       } else {
@@ -2698,7 +2911,7 @@
       document.getElementById('peak-selector-pills').innerHTML = data.peaks.map(function (pk) {
         var isSel = pk.id === currentId;
         return '<button onclick="focusPeak(\'' + specType + '\', \'' + pk.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ' +
-          (isSel ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50 hover:border-rose-200') + '">' +
+          (isSel ? 'bg-rose-600 text-white border-rose-500 shadow-sm' : 'bg-[#141821] text-slate-300 border-slate-700 hover:bg-rose-500/15 hover:border-rose-400/40') + '">' +
           escapeHtml(pk.label) + '</button>';
       }).join('');
 
@@ -2715,38 +2928,37 @@
     function renderEduAllView() {
       var comp = EDU_LIBRARY[activeEduCompoundKey];
       document.getElementById('all-view-title').textContent = 'Set Lengkap Spektra Teranotasi: ' + comp.name + ' (' + comp.formula + ')';
-      document.getElementById('all-view-subtitle').innerHTML = 'Nama IUPAC: <strong>' + escapeHtml(comp.iupac) + '</strong> • CAS: <strong>' + escapeHtml(comp.cas) + '</strong> • BM: <strong>' + escapeHtml(comp.mw) + '</strong> • DBE: <strong>' + comp.dbe + '</strong>';
+      document.getElementById('all-view-subtitle').innerHTML = 'Nama IUPAC: <strong class="text-white">' + escapeHtml(comp.iupac) + '</strong> • CAS: <strong class="text-white">' + escapeHtml(comp.cas) + '</strong> • BM: <strong class="text-white">' + escapeHtml(comp.mw) + '</strong> • DBE: <strong class="text-amber-300">' + comp.dbe + '</strong>';
       renderEduStructureSVG(activeEduCompoundKey, 'print-structure-container', 'eduPrintSmilesCanvas', 240, 150);
 
       document.getElementById('all-uv-badge').textContent = comp.spectra.uv.summaryBadge;
       document.getElementById('all-uv-svg').innerHTML = renderSpectrumSVGForEdu(activeEduCompoundKey, 'uv', false);
-      document.getElementById('all-uv-desc').innerHTML = '<strong>Interpretasi:</strong> ' + escapeHtml(comp.spectra.uv.summaryText);
+      document.getElementById('all-uv-desc').innerHTML = '<strong class="text-white">Interpretasi:</strong> ' + escapeHtml(comp.spectra.uv.summaryText);
 
       document.getElementById('all-ir-badge').textContent = comp.spectra.ir.summaryBadge;
       document.getElementById('all-ir-svg').innerHTML = renderSpectrumSVGForEdu(activeEduCompoundKey, 'ir', false);
-      document.getElementById('all-ir-desc').innerHTML = '<strong>Interpretasi:</strong> ' + escapeHtml(comp.spectra.ir.summaryText);
+      document.getElementById('all-ir-desc').innerHTML = '<strong class="text-white">Interpretasi:</strong> ' + escapeHtml(comp.spectra.ir.summaryText);
 
       document.getElementById('all-ms-badge').textContent = comp.spectra.ms.summaryBadge;
       document.getElementById('all-ms-svg').innerHTML = renderSpectrumSVGForEdu(activeEduCompoundKey, 'ms', false);
-      document.getElementById('all-ms-desc').innerHTML = '<strong>Interpretasi:</strong> ' + escapeHtml(comp.spectra.ms.summaryText);
+      document.getElementById('all-ms-desc').innerHTML = '<strong class="text-white">Interpretasi:</strong> ' + escapeHtml(comp.spectra.ms.summaryText);
 
       document.getElementById('all-nmr-badge').textContent = comp.spectra.nmr.summaryBadge;
       document.getElementById('all-nmr-svg').innerHTML = renderSpectrumSVGForEdu(activeEduCompoundKey, 'nmr', false);
-      document.getElementById('all-nmr-desc').innerHTML = '<strong>Interpretasi:</strong> ' + escapeHtml(comp.spectra.nmr.summaryText);
+      document.getElementById('all-nmr-desc').innerHTML = '<strong class="text-white">Interpretasi:</strong> ' + escapeHtml(comp.spectra.nmr.summaryText);
 
       document.getElementById('all-cnmr-badge').textContent = comp.spectra.cnmr.summaryBadge;
       document.getElementById('all-cnmr-svg').innerHTML = renderSpectrumSVGForEdu(activeEduCompoundKey, 'cnmr', false);
-      document.getElementById('all-cnmr-desc').innerHTML = '<strong>Interpretasi:</strong> ' + escapeHtml(comp.spectra.cnmr.summaryText);
+      document.getElementById('all-cnmr-desc').innerHTML = '<strong class="text-white">Interpretasi:</strong> ' + escapeHtml(comp.spectra.cnmr.summaryText);
     }
 
     // =========================================================================
     // BOOTSTRAP APPLICATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', function () {
+      selectedProvider = getStoredProvider();
+      selectAiProvider(selectedProvider);
       updateApiKeyUI();
-      var savedModel = getPreferredModel();
-      var modelSelect = document.getElementById('modelSelect');
-      if (modelSelect && savedModel) modelSelect.value = savedModel;
 
       renderUploadedFiles();
       renderAnalyzerEmptyState();
