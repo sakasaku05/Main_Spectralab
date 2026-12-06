@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpectraLab ISO — Platform Edukasi &amp; Identifikasi Spektra Senyawa Organik</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SmilesDrawer for 2D Structure Rendering -->
+  <script src="https://unpkg.com/smiles-drawer@2.1.7/dist/smiles-drawer.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% {
+        stroke-opacity: 0.95;
+        transform: scale(1);
+      }
+      50% {
+        stroke-opacity: 0.45;
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalCardIn {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .anim-card {
+      animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anno-ring-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s infinite ease-in-out;
+    }
+
+    .modal-backdrop-anim {
+      animation: modalBackdropIn 0.2s ease-out forwards;
+    }
+
+    .modal-card-anim {
+      animation: modalCardIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 11mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-full {
+        grid-column: span 12 / span 12 !important;
+      }
+
+      .print-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =================================================================== -->
+  <!-- UNIFIED TOP HEADER & MAIN MODE SWITCHER                             -->
+  <!-- =================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-900 to-teal-700 text-white flex items-center justify-center font-mono font-bold text-xs shrink-0 shadow-sm">
+          ISO<sub class="text-[9px] text-amber-300">Lab</sub>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+              SpectraLab ISO
+            </h1>
+            <span
+              class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Edukasi &amp; AI Analyzer
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Platform terpadu pembelajaran elusidasi spektra &amp; identifikasi senyawa organik berbasis AI
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Switcher (Center) -->
+      <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start lg:self-auto">
+        <button id="modeBtn-analyzer" onclick="switchAppMode('analyzer')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5">
+          <span>AI Spectra Analyzer</span>
+        </button>
+        <button id="modeBtn-edu" onclick="switchAppMode('edu')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <span>Modul Edukasi Interaktif (Kafein)</span>
+        </button>
+      </div>
+
+      <!-- Global Actions (Right) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openApiKeyModal()" id="apiKeyStatusBtn"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-700 transition shadow-sm cursor-pointer">
+          <span id="apiKeyDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="apiKeyLabel">API Key: Belum Diatur</span>
+        </button>
+
+        <button onclick="handleSmartPrint()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUB-NAVIGATION BAR FOR EDUCATION MODE (VISIBLE ONLY IN EDU MODE) -->
+    <div id="eduSubNav" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 bg-slate-50/80">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Tabs Modul Edukasi">
+          <button onclick="switchEduTab('overview')" data-edu-tab="overview"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow-sm">
+            0. Struktur 2D &amp; DBE
+          </button>
+          <button onclick="switchEduTab('uv')" data-edu-tab="uv"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            1. UV-Vis (NIST)
+          </button>
+          <button onclick="switchEduTab('ir')" data-edu-tab="ir"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            2. FTIR (SDBS)
+          </button>
+          <button onclick="switchEduTab('ms')" data-edu-tab="ms"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            3. EI-MS (NIST)
+          </button>
+          <button onclick="switchEduTab('nmr')" data-edu-tab="nmr"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900">
+            4. ¹H NMR (SDBS)
+          </button>
+          <button onclick="switchEduTab('all')" data-edu-tab="all"
+            class="edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200">
+            5. Semua Spektra (1 Halaman)
+          </button>
+        </nav>
+
+        <button id="toggleAnnoBtn" onclick="toggleEduAnnotations()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm cursor-pointer">
+          <span id="annoDot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span id="annoBtnText">Anotasi: AKTIF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL TOAST BANNER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 no-print">
+    <div id="toastBanner"
+      class="hidden rounded-2xl p-3.5 border text-xs font-medium flex items-center justify-between gap-3">
+      <span id="toastText">Pesan notifikasi</span>
+      <button onclick="hideToast()" class="font-bold underline shrink-0 cursor-pointer">Tutup</button>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODE 1: AI SPECTRA ANALYZER (SPECTRALAB)                            -->
+  <!-- =================================================================== -->
+  <main id="mode-analyzer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL (5 COLS): DEMO PRESETS + MULTI-UPLOAD + OPTIONS -->
+      <aside class="lg:col-span-5 space-y-5 no-print">
+
+        <!-- 1. Demo Presets -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Uji Coba Instan (Tanpa API Key)</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Studi Kasus Bawaan</h2>
+            </div>
+            <button onclick="switchAppMode('edu')"
+              class="text-[11px] font-bold text-teal-700 hover:underline cursor-pointer">
+              Buka Modul Interaktif →
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="loadDemoPreset('furaneol')"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white transition cursor-pointer text-center">
+              Demo: Furaneol
+            </button>
+            <button onclick="loadDemoPreset('kafein')"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition cursor-pointer text-center">
+              Demo: Kafein
+            </button>
+            <button onclick="loadDemoPreset('vanilin')"
+              class="px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition cursor-pointer text-center">
+              Demo: Vanilin
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Multi-Upload Spektra -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Input Data Eksperimental</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Unggah Gambar Spektra (Maks. 5)</h2>
+            </div>
+            <button onclick="clearAllUploads()"
+              class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+              Reset Semua
+            </button>
+          </div>
+
+          <!-- Master Dropzone -->
+          <div id="masterDropzone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+            ondrop="handleMasterDrop(event)" onclick="document.getElementById('masterFileInput').click()"
+            class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 rounded-2xl p-4 text-center transition cursor-pointer">
+            <input id="masterFileInput" type="file" accept="image/*" multiple class="hidden"
+              onchange="handleMasterFiles(this.files); this.value=''" />
+            <div
+              class="w-9 h-9 rounded-xl bg-white border border-slate-200 shadow-sm mx-auto flex items-center justify-center text-indigo-600 mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-slate-800">Klik atau seret (drag &amp; drop) foto spektra ke sini</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Otomatis dikompres ringan agar hemat kuota API gratis (PNG, JPG, WEBP)</p>
+          </div>
+
+          <!-- 5 Specific Spectrum Slots -->
+          <div id="spectrumSlotsContainer" class="space-y-2.5"></div>
+
+          <!-- Optional Inputs & Model Mode -->
+          <div class="pt-2 border-t border-slate-100 space-y-3">
+            <div>
+              <label for="candidateListInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Daftar Kandidat Senyawa <span class="font-normal text-slate-400">(Opsional)</span>
+              </label>
+              <textarea id="candidateListInput" rows="2"
+                placeholder="Contoh: etil benzoat, sikloheksanon, furaneol, kafein, vanilin, aspirin..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"></textarea>
+            </div>
+
+            <div>
+              <label for="manualNotesInput" class="block text-xs font-bold text-slate-700 mb-1">
+                Catatan Puncak Manual / Pelarut <span class="font-normal text-slate-400">(Opsional)</span>
+              </label>
+              <input id="manualNotesInput" type="text"
+                placeholder="Contoh: MS M+ = 128, IR lembah lebar 3185 cm-1, NMR dalam CDCl3..."
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            </div>
+
+            <!-- Model Selector with Auto-Fallback -->
+            <div>
+              <label for="modelSelect" class="block text-xs font-bold text-slate-700 mb-1">
+                Mode Model Gemini API <span class="font-normal text-emerald-600">(Anti-Sibuk / Auto-Fallback)</span>
+              </label>
+              <select id="modelSelect" onchange="savePreferredModel(this.value)"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                <option value="auto">Auto-Fallback (Rekomendasi: 3.5 Flash-Lite → 3.6 Flash → 3.8 Flash → 4 Hydrogen)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Tercepat &amp; Paling Stabil di Kuota Gratis)</option>
+                <option value="gemini-3.6-flash">gemini-3.6-flash (Seimbang Multimodal)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Analisis Mendalam)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Generasi Terbaru)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Primary Analyze CTA -->
+          <button id="analyzeBtn" onclick="analyzeWithGemini()"
+            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-900 to-teal-800 hover:from-indigo-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+            </svg>
+            <span id="analyzeBtnText">Identifikasi Senyawa Sekarang</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL (7 COLS): ELUCIDATION RESULTS -->
+      <section id="resultsPanel" class="lg:col-span-7 print-full space-y-5">
+        <!-- Populated dynamically -->
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODE 2: MODUL EDUKASI INTERAKTIF (ELUSIDASI STRUKTUR KAFEIN)        -->
+  <!-- =================================================================== -->
+  <main id="mode-edu" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+
+    <!-- TAB 0: OVERVIEW STRUKTUR 2D, DBE & 5 GUGUS FUNGSI -->
+    <section id="edu-tab-overview" class="edu-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Peta Molekul Interaktif</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Struktur 2D Kafein (1,3,7-Trimetilxantin)</h2>
+            </div>
+            <span class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+              Klik gugus pada gambar untuk Pop-Up Spektra
+            </span>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-center">
+            <div id="main-structure-container" class="w-full max-w-xl"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Total teridentifikasi: <strong class="text-slate-800">5 Kelompok Gugus Fungsi / Fitur Utama</strong></span>
+            <span class="font-mono text-[11px] text-slate-500">Absen gugus –OH maupun –NH (seluruh N tersier)</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Identitas &amp; Ketidakjenuhan</span>
+                <h3 class="text-sm font-bold text-slate-900">Rumus C₈H₁₀N₄O₂ • BM 194,19 g/mol</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-900 text-white">DBE = 6</span>
+            </div>
+            <div class="bg-slate-900 text-slate-100 rounded-xl p-2.5 font-mono text-xs mb-2.5 overflow-x-auto">
+              DBE = 8 - (10/2) + (4/2) + 1 = <span class="text-amber-400 font-bold">6</span> (2 Cincin + 2 C=O + 2 C=C/C=N)
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Kafein tersusun atas <strong>5 kelompok gugus fungsi &amp; fitur struktural utama</strong>. Klik salah satu item pada daftar di bawah untuk menyalakan posisinya pada gambar 2D sekaligus membuka <strong>pop-up grafik spektranya</strong>:
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">
+                Daftar Gugus Fungsi Kafein (5 Kelompok)
+              </h3>
+              <span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200">
+                Klik untuk Pop-Up
+              </span>
+            </div>
+            <div id="functional-group-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABS 1-4: SINGLE SPECTRUM INTERACTIVE WORKSPACE -->
+    <section id="edu-tab-workspace" class="edu-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="spec-source-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  Sumber: NIST Chemistry WebBook
+                </span>
+                <span class="text-[11px] font-mono text-slate-500">CAS: 58-08-2</span>
+              </div>
+              <h2 id="spec-heading" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+                Spektrum UV-Vis Kafein
+              </h2>
+            </div>
+            <p class="text-[11px] text-rose-600 font-semibold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
+              Klik lingkaran merah / label puncak untuk penjelasan
+            </p>
+          </div>
+
+          <div id="active-spectrum-svg" class="w-full overflow-x-auto bg-white rounded-xl border border-slate-200 p-2"></div>
+
+          <div class="mt-4">
+            <p class="text-xs font-semibold text-slate-500 mb-2">Puncak Teranotasi (Klik untuk Sorot Lingkaran &amp; Panah):</p>
+            <div id="peak-selector-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="ms-pathway-box" class="hidden mt-5 pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+              Jalur Fragmentasi Utama EI-MS Kafein (Retro-Diels-Alder &amp; Pelepasan CO/HCN)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center text-center text-xs">
+              <div onclick="focusPeak('ms', '194')" class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer hover:bg-rose-100 transition">
+                <div class="font-mono font-extrabold text-rose-700 text-sm">m/z 194 (100%)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Ion Molekul M⁺•<br/>[C₈H₁₀N₄O₂]⁺•</div>
+              </div>
+              <div class="text-slate-400 font-mono text-[11px] font-semibold">
+                − CH₃NCO (57 Da)<br/>➔
+              </div>
+              <div onclick="focusPeak('ms', '137')" class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer hover:bg-amber-100 transition">
+                <div class="font-mono font-extrabold text-amber-800 text-sm">m/z 137 (~6%)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Fragmen RDA<br/>[C₆H₇N₃O]⁺•</div>
+              </div>
+              <div class="text-slate-400 font-mono text-[11px] font-semibold">
+                − CO (28 Da)<br/>➔
+              </div>
+              <div onclick="focusPeak('ms', '109')" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer hover:bg-emerald-100 transition">
+                <div class="font-mono font-extrabold text-emerald-800 text-sm">m/z 109 (~72%)</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">Cincin Imidazol<br/>➔ 82 ➔ 67 / 55</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-sm p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="peak-detail-tag" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-600 text-white">
+                Puncak Utama
+              </span>
+              <span id="peak-detail-value" class="font-mono text-sm font-extrabold text-rose-700">—</span>
+            </div>
+            <h3 id="peak-detail-title" class="text-base font-bold text-slate-900 mb-2">
+              Pilih puncak bertanda lingkaran merah
+            </h3>
+            <p id="peak-detail-why" class="text-xs leading-relaxed text-slate-600 mb-3">
+              Klik lingkaran merah atau tombol puncak di bawah grafik untuk melihat penjelasan lengkap penyebab munculnya puncak tersebut.
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-xs">
+              <span class="font-bold text-slate-800 block mb-1">Bagian Struktur Penyebab:</span>
+              <span id="peak-detail-part" class="text-slate-600">—</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Posisi pada Struktur Kafein
+              </h4>
+              <span id="mini-struct-highlight-label" class="text-[11px] font-semibold text-rose-600">
+                Sinkron Otomatis
+              </span>
+            </div>
+            <div id="mini-structure-container" class="bg-slate-50 rounded-xl border border-slate-200/70 p-2"></div>
+            <p class="text-[11px] text-slate-500 mt-2 leading-normal">
+              Bagian molekul yang menyala di atas adalah gugus yang menghasilkan puncak spektrum yang sedang dilingkari.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ALL 4 SPECTRA PRINT/SUMMARY VIEW -->
+    <section id="edu-tab-all" class="edu-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 print-card">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Lembar Ringkasan Identifikasi Senyawa Organik</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Set Lengkap Spektra Teranotasi: Kafein (C₈H₁₀N₄O₂)</h2>
+            <p class="text-xs text-slate-600 mt-1">
+              Nama IUPAC: <strong>1,3,7-trimetilpurin-2,6-dion</strong> • CAS: <strong>58-08-2</strong> • BM: <strong>194,19 g/mol</strong> • DBE: <strong>6</strong> • Sumber: <strong>NIST &amp; SDBS (No. 1898)</strong>
+            </p>
+          </div>
+          <div class="w-full md:w-64 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-2">
+            <div id="print-structure-container"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900">1. Spektrum UV-Vis (NIST)</h3>
+              <span class="text-[11px] font-mono text-rose-600 font-semibold">λmax ≈ 274 nm (π → π*)</span>
+            </div>
+            <div id="all-uv-svg" class="w-full"></div>
+            <p class="text-[11px] text-slate-600 mt-2">
+              <strong>Interpretasi:</strong> Pita serapan kuat pada <strong>~274 nm</strong> (log ε ≈ 4,18) dan <strong>~227–236 nm</strong> membuktikan sistem kromofor π terkonjugasi cincin purin-karbonil.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900">2. Spektrum FTIR (SDBS KBr Disc)</h3>
+              <span class="text-[11px] font-mono text-rose-600 font-semibold">C=O: 1702 &amp; 1662 cm⁻¹</span>
+            </div>
+            <div id="all-ir-svg" class="w-full"></div>
+            <p class="text-[11px] text-slate-600 mt-2">
+              <strong>Interpretasi:</strong> Doublet tajam <strong>1702 &amp; 1662 cm⁻¹</strong> (2× C=O amida/urea), <strong>3114 cm⁻¹</strong> (=C8–H sp²), <strong>2955 cm⁻¹</strong> (–CH₃ sp³), serta absen pita O–H/N–H &gt;3200 cm⁻¹.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900">3. Spektrum Massa / EI-MS (NIST)</h3>
+              <span class="text-[11px] font-mono text-rose-600 font-semibold">M⁺• = m/z 194 (Base Peak)</span>
+            </div>
+            <div id="all-ms-svg" class="w-full"></div>
+            <p class="text-[11px] text-slate-600 mt-2">
+              <strong>Interpretasi:</strong> Ion molekul <strong>m/z 194 (100%)</strong>, <strong>m/z 137</strong> (−CH₃NCO), <strong>m/z 109 (72%)</strong> (−CO), <strong>m/z 82 (33%)</strong> (−HCN), <strong>m/z 67 &amp; 55 (44%)</strong>.
+            </p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-3.5 print-card">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-sm font-bold text-slate-900">4. Spektrum ¹H NMR (SDBS, CDCl₃)</h3>
+              <span class="text-[11px] font-mono text-rose-600 font-semibold">4 Sinyal Singlet (10H)</span>
+            </div>
+            <div id="all-nmr-svg" class="w-full"></div>
+            <p class="text-[11px] text-slate-600 mt-2">
+              <strong>Interpretasi:</strong> Empat singlet tanpa splitting: <strong>7,51 ppm (1H, C8–H)</strong>, <strong>3,99 ppm (3H, N7–CH₃)</strong>, <strong>3,58 ppm (3H, N3–CH₃)</strong>, dan <strong>3,40 ppm (3H, N1–CH₃)</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 1: GEMINI API KEY + CONNECTION TESTER                         -->
+  <!-- =================================================================== -->
+  <div id="apiKeyModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm no-print modal-backdrop-anim"
+    onclick="if(event.target === this) closeApiKeyModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4 modal-card-anim">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Konfigurasi Client-Side</span>
+          <h3 class="text-base font-extrabold text-slate-900">Masukkan Gemini API Key</h3>
+        </div>
+        <button onclick="closeApiKeyModal()"
+          class="text-slate-400 hover:text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Dapatkan API Key gratis dari <strong>Google AI Studio</strong> (<span class="font-mono text-indigo-600">aistudio.google.com</span>). Kunci ini hanya disimpan di <strong>localStorage browser Anda</strong> dan tidak pernah dikirim ke server pihak ketiga.
+      </p>
+
+      <div>
+        <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <!-- Connection Test Result Box -->
+      <div id="apiTestStatus" class="hidden rounded-xl p-2.5 text-xs font-medium border"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button onclick="removeApiKey()"
+          class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+          Hapus Key
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="testApiBtn" onclick="testGeminiApiKey()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition cursor-pointer">
+            Tes Koneksi
+          </button>
+          <button onclick="saveApiKey()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer">
+            Simpan Key
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL 2: POP-UP GUGUS FUNGSI SPEKTRA (MODUL EDUKASI)                -->
+  <!-- =================================================================== -->
+  <div id="group-spectra-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/65 backdrop-blur-sm modal-backdrop-anim no-print"
+    onclick="if(event.target === this) closeGroupModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden modal-card-anim">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modal-group-number" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-slate-900 text-white">
+              Gugus 1 / 5
+            </span>
+            <span id="modal-group-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800">
+              Nama Gugus Fungsi
+            </span>
+          </div>
+          <h3 id="modal-group-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">
+            Judul Detail Gugus Fungsi
+          </h3>
+          <p id="modal-group-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed"></p>
+        </div>
+
+        <button onclick="closeGroupModal()" aria-label="Tutup Pop-Up"
+          class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 flex items-center justify-center transition shrink-0 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="modal-spectra-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-white"></div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">
+          Tekan <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">ESC</kbd> atau klik area luar untuk menutup
+        </span>
+        <div id="modal-jump-buttons" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GLOBAL APP NAVIGATION (ANALYZER vs EDUCATION MODULE)
+    // =========================================================================
+    var currentAppMode = 'analyzer';
+
+    function switchAppMode(mode) {
+      currentAppMode = mode;
+      var analyzerEl = document.getElementById('mode-analyzer');
+      var eduEl = document.getElementById('mode-edu');
+      var eduSubNav = document.getElementById('eduSubNav');
+      var btnAnalyzer = document.getElementById('modeBtn-analyzer');
+      var btnEdu = document.getElementById('modeBtn-edu');
+
+      if (mode === 'edu') {
+        analyzerEl.classList.add('hidden');
+        eduEl.classList.remove('hidden');
+        eduSubNav.classList.remove('hidden');
+        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5';
+        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        switchEduTab(activeEduTab);
+      } else {
+        eduEl.classList.add('hidden');
+        eduSubNav.classList.add('hidden');
+        analyzerEl.classList.remove('hidden');
+        btnAnalyzer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-slate-900 text-white shadow-sm flex items-center gap-1.5';
+        btnEdu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+      }
+    }
+
+    function handleSmartPrint() {
+      if (currentAppMode === 'edu') {
+        switchEduTab('all');
+        setTimeout(function () { window.print(); }, 200);
+      } else {
+        window.print();
+      }
+    }
+
+    // =========================================================================
+    // PART A: SPECTRALAB AI ANALYZER ENGINE (WITH AUTO-FALLBACK & COMPRESSION)
+    // =========================================================================
+    var STORAGE_KEY = 'spectralab_iso_gemini_api_key';
+    var MODEL_STORAGE_KEY = 'spectralab_iso_preferred_model';
+
+    // Ordered from highest free-tier availability & speed to deeper models
+    var AUTO_FALLBACK_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen'
+    ];
+
+    var SPECTRUM_SLOTS = [
+      { id: 'ir', label: 'FTIR (Inframerah)', hint: '4000–400 cm⁻¹', badgeColor: 'bg-purple-100 text-purple-800' },
+      { id: 'ms', label: 'EI-MS (Spektrum Massa)', hint: 'm/z & fragmentasi', badgeColor: 'bg-rose-100 text-rose-800' },
+      { id: 'hnmr', label: '¹H NMR (Proton)', hint: 'δ ppm & splitting', badgeColor: 'bg-amber-100 text-amber-800' },
+      { id: 'cnmr', label: '¹³C NMR (Karbon)', hint: 'jumlah garis C', badgeColor: 'bg-emerald-100 text-emerald-800' },
+      { id: 'uv', label: 'UV-Vis (Opsional)', hint: 'λmax nm & kromofor', badgeColor: 'bg-sky-100 text-sky-800' }
+    ];
+
+    var uploadedSpectra = { ir: null, ms: null, hnmr: null, cnmr: null, uv: null };
+    var activeDetailTab = 0;
+    var currentResultData = null;
+    var lastUsedModel = null;
+    var toastTimer = null;
+    var smilesRenderTimer = null;
+
+    var DEMO_PRESETS = {
+      furaneol: {
+        nama_umum: 'Furaneol',
+        nama_iupac: '4-hidroksi-2,5-dimetil-3(2H)-furanon',
+        rumus_molekul: 'C6H8O3',
+        berat_molekul: '128,13 g/mol (M⁺• = 128)',
+        smiles: 'CC1=C(O)C(=O)C(C)O1',
+        dbe: 3,
+        ringkasan_dbe: 'DBE = 6 − (8/2) + 0 + 1 = 3 → Terdiri dari 1 cincin furanon 5-anggota + 1 ikatan rangkap C=O keton + 1 ikatan rangkap C=C enol.',
+        skor_keyakinan: '99% (Terverifikasi 4 Spektra)',
+        daftar_gugus_fungsi: [
+          { nama: 'Karbonil Keton Terkonjugasi (C3=O)', bukti: 'FTIR ~1695 cm⁻¹ (tajam kuat) & ¹³C NMR ~197,5 ppm' },
+          { nama: 'Hidroksil Enolik & Ikatan Rangkap (C4(OH)=C5)', bukti: 'FTIR ~3185 cm⁻¹ (lebar) & ~1620 cm⁻¹ (sangat kuat), ¹H NMR ~6,8 ppm (1H, br s)' },
+          { nama: 'Unit Metin–Metil Teroksigenasi (–O–C2H(CH₃)–)', bukti: '¹H NMR Quartet ~4,50 ppm (1H) terkopel dengan Doublet ~1,47 ppm (3H), ¹³C ~80,5 ppm' },
+          { nama: 'Metil Vinilik (C5–CH₃)', bukti: '¹H NMR Singlet ~2,27 ppm (3H, s) & ¹³C NMR ~15,4 ppm' },
+          { nama: 'Cincin Furanon 5-Anggota (–C2–O1–C5=)', bukti: 'FTIR ~1210 & ~1110 cm⁻¹ (C–O–C) & EI-MS M⁺• = m/z 128' }
+        ],
+        analisis_per_spektrum: [
+          {
+            instrumen: 'EI-MS (Spektrum Massa)',
+            puncak_kunci: 'm/z 128 (M⁺•, ~52%), m/z 85 (~25%), m/z 57 (~56%), m/z 43 (100% Base Peak)',
+            interpretasi: 'Puncak paling kanan pada m/z 128 menunjukkan berat molekul genap (tanpa nitrogen ganjil) sesuai rumus C₆H₈O₃. Puncak dasar m/z 43 adalah ion asilium [CH₃C≡O]⁺. Pelepasan radikal asetil (•CH₃CO, 43 Da) dari m/z 128 menghasilkan m/z 85, diikuti pelepasan gas CO (28 Da) menjadi m/z 57.'
+          },
+          {
+            instrumen: 'FTIR (4000–400 cm⁻¹)',
+            puncak_kunci: '~3185 cm⁻¹ (O–H lebar), ~2985–2935 cm⁻¹ (C–H sp³), ~1695 cm⁻¹ (C=O), ~1620 cm⁻¹ (C=C enol)',
+            interpretasi: 'Lembah lebar di ~3185 cm⁻¹ menandakan gugus –OH yang membentuk ikatan hidrogen intramolekul dengan C3=O. Puncak tajam ~1695 cm⁻¹ adalah keton terkonjugasi, sedangkan serapan sangat kuat di ~1620 cm⁻¹ adalah ikatan rangkap C4=C5 enol yang terpolarisasi.'
+          },
+          {
+            instrumen: '¹H NMR (SDBS HSP-00-704)',
+            puncak_kunci: 'Area 7–8,5 ppm kosong; ~6,8 ppm (1H, br s); ~4,50 ppm (1H, q); ~2,27 ppm (3H, s); ~1,47 ppm (3H, d)',
+            interpretasi: 'Kosongnya area 7–8,5 ppm membuktikan bukan senyawa aromatik benzena. Pasangan quartet (4,50 ppm, 1H) dan doublet (1,47 ppm, 3H) adalah bukti klasik unit –O–CH(CH₃)–. Singlet 2,27 ppm (3H) adalah metil C5–CH₃ yang menempel pada ikatan rangkap.'
+          },
+          {
+            instrumen: '¹³C NMR (SDBS CDS-04-069)',
+            puncak_kunci: '6 garis sinyal: ~197,5; ~175,0; ~134,5; ~80,5; ~18,2; dan ~15,4 ppm',
+            interpretasi: 'Tepat 6 garis karbon menunjukkan molekul memiliki 6 atom karbon (C₆): C3=O keton (~197,5 ppm), C5=C–O (~175,0 ppm), C4–OH enol (~134,5 ppm), C2–H metin teroksigenasi (~80,5 ppm), serta dua karbon metil (~18,2 & ~15,4 ppm).'
+          }
+        ],
+        jalur_fragmentasi_ms: [
+          { mz: 'm/z 128 (~52%)', keterangan: 'Ion Molekul M⁺• [C₆H₈O₃]⁺•' },
+          { mz: 'm/z 85 (~25%)', keterangan: '[M − 43]⁺ (Lepas radikal asetil •CH₃CO)' },
+          { mz: 'm/z 57 (~56%)', keterangan: '[85 − 28]⁺ (Lepas molekul netral CO)' },
+          { mz: 'm/z 43 (100%)', keterangan: 'Base Peak Kation Asilium [CH₃C≡O]⁺' }
+        ],
+        kesimpulan_komprehensif: 'Berdasarkan gabungan seluruh spektra: EI-MS mengunci massa molekul 128 Da (genap, tanpa N) dan unit asetil (m/z 43); ¹³C NMR membuktikan 6 atom karbon; ¹H NMR menyingkirkan cincin benzena serta mengunci fragmen –O–CH(CH₃)– (kopel quartet 4,50 ppm + doublet 1,47 ppm), metil vinilik (singlet 2,27 ppm), dan –OH enol (6,8 ppm); sedangkan FTIR mengonfirmasi gugus –OH (3185 cm⁻¹), C=O (1695 cm⁻¹), dan C=C (1620 cm⁻¹). Dengan rumus C₆H₈O₃ dan DBE = 3, ujung-ujung ikatan menutup membentuk cincin furanon 5-anggota: Furaneol.',
+        versi_super_sederhana: '1) MS paling kanan di angka 128 (berat totalnya 128) dan paling tinggi di 43 (ada potongan –COCH₃). 2) IR punya lembah lebar di kiri (–OH) dan tombak ganda di tengah (C=O & C=C). 3) ¹³C NMR punya 6 garis (total 6 karbon). 4) ¹H NMR kosong di area 7–8 ppm (bukan benzena) dan punya pasangan puncak belah-4 + belah-2 (potongan –O–CH–CH₃). Semua potongan itu digabung jadi 1 cincin segi lima bernama Furaneol!'
+      },
+      kafein: {
+        nama_umum: 'Kafein (Caffeine)',
+        nama_iupac: '1,3,7-trimetilpurin-2,6-dion',
+        rumus_molekul: 'C8H10N4O2',
+        berat_molekul: '194,19 g/mol (M⁺• = 194)',
+        smiles: 'Cn1cnc2c1c(=O)n(C)c(=O)n2C',
+        dbe: 6,
+        ringkasan_dbe: 'DBE = 8 − (10/2) + (4/2) + 1 = 6 → Terdiri dari 2 cincin purin terfusi + 2 ikatan rangkap C=O amida/urea + 2 ikatan rangkap cincin (C4=C5 dan C8=N9).',
+        skor_keyakinan: '99% (Terverifikasi 4 Spektra)',
+        daftar_gugus_fungsi: [
+          { nama: 'Dua Karbonil Amida/Urea Siklik (C2=O & C6=O)', bukti: 'FTIR doublet tajam sangat kuat pada 1702 & 1662 cm⁻¹' },
+          { nama: 'Proton Hetero-aromatik Imidazol (C8–H)', bukti: '¹H NMR singlet paling downfield δ 7,51 ppm (1H) & FTIR 3114 cm⁻¹ (=C–H sp²)' },
+          { nama: 'Tiga Gugus Metil Terikat Nitrogen (N1–CH₃, N3–CH₃, N7–CH₃)', bukti: '¹H NMR 3 sinyal singlet masing-masing 3H pada δ 3,99; 3,58; dan 3,40 ppm' },
+          { nama: 'Sistem Cincin Terfusi Purin (Tanpa N–H / O–H)', bukti: 'UV-Vis λmax ~274 nm (log ε ~4,18), FTIR absen pita >3200 cm⁻¹, EI-MS M⁺• = m/z 194 (100%)' }
+        ],
+        analisis_per_spektrum: [
+          {
+            instrumen: 'EI-MS (NIST)',
+            puncak_kunci: 'm/z 194 (M⁺•, 100% Base Peak), m/z 137 (~6%), m/z 109 (~72%), m/z 82 (~33%), m/z 67 (~44%)',
+            interpretasi: 'Ion molekul m/z 194 sekaligus menjadi base peak karena kestabilan tinggi sistem cincin purin. Pelepasan metil isosianat (CH₃NCO, 57 Da) melalui Retro-Diels-Alder menghasilkan m/z 137, lalu pelepasan CO (28 Da) menghasilkan fragmen utama m/z 109 (72%).'
+          },
+          {
+            instrumen: 'FTIR (SDBS No. 1898, KBr Disc)',
+            puncak_kunci: 'Absen >3200 cm⁻¹; 3114 cm⁻¹ (=C8–H); 2955 cm⁻¹ (–CH₃); 1702 & 1662 cm⁻¹ (2× C=O); 1600–1487 cm⁻¹',
+            interpretasi: 'Tidak adanya pita di atas 3200 cm⁻¹ membuktikan seluruh nitrogen tersier (tanpa N–H). Doublet 1702 & 1662 cm⁻¹ adalah sidik jari dua karbonil amida siklik kafein.'
+          },
+          {
+            instrumen: '¹H NMR (SDBS, CDCl₃)',
+            puncak_kunci: '4 sinyal singlet tajam: 7,51 ppm (1H, C8–H); 3,99 ppm (3H, N7–CH₃); 3,58 ppm (3H, N3–CH₃); 3,40 ppm (3H, N1–CH₃)',
+            interpretasi: 'Keempat sinyal berbentuk singlet tanpa pemecahan karena tidak ada proton tetangga pada jarak ≤3 ikatan. Total integrasi = 10H sesuai C₈H₁₀N₄O₂.'
+          },
+          {
+            instrumen: 'UV-Vis (NIST)',
+            puncak_kunci: 'λmax ≈ 273–275 nm (log ε ~4,18) & ~227–236 nm (π → π*)',
+            interpretasi: 'Serapan kuat di ~274 nm dengan log ε > 4 membuktikan sistem kromofor π terkonjugasi cincin purin-karbonil.'
+          }
+        ],
+        jalur_fragmentasi_ms: [
+          { mz: 'm/z 194 (100%)', keterangan: 'Ion Molekul & Base Peak M⁺• [C₈H₁₀N₄O₂]⁺•' },
+          { mz: 'm/z 137 (~6%)', keterangan: '[M − 57]⁺• (Retro-Diels-Alder lepas CH₃NCO)' },
+          { mz: 'm/z 109 (~72%)', keterangan: '[137 − 28]⁺• (Lepas CO dari C6=O)' },
+          { mz: 'm/z 82 → 67 / 55', keterangan: 'Lepas HCN (27 Da) → lepas •CH₃ (15) / HCN (27)' }
+        ],
+        kesimpulan_komprehensif: 'Seluruh spektra secara konsisten mengonfirmasi Kafein (C₈H₁₀N₄O₂, BM 194,19, DBE = 6): MS menetapkan BM 194 (4 atom N genap) dengan jalur pelepasan CH₃NCO dan CO ke m/z 109; FTIR menunjukkan doublet karbonil 1702 & 1662 cm⁻¹ tanpa gugus N–H/O–H; UV-Vis menampilkan kromofor terkonjugasi pada ~274 nm; dan ¹H NMR memperlihatkan 4 sinyal singlet bersih (3 gugus –NCH₃ dan 1 proton cincin C8–H).',
+        versi_super_sederhana: '1) MS puncak tertingginya di 194 dan punya pecahan khas 109. 2) IR punya dua tombak kembar super tajam di 1702 & 1662 (dua gugus C=O) dan bersih di atas 3200 (tidak ada N–H atau O–H). 3) ¹H NMR cuma punya 4 garis tunggal (singlet): tiga gugus metil (3H) dan satu proton cincin (1H). Ini adalah Kafein!'
+      },
+      vanilin: {
+        nama_umum: 'Vanilin (Vanillin)',
+        nama_iupac: '4-hidroksi-3-metoksibenzaldehida',
+        rumus_molekul: 'C8H8O3',
+        berat_molekul: '152,15 g/mol (M⁺• = 152)',
+        smiles: 'COc1cc(C=O)ccc1O',
+        dbe: 5,
+        ringkasan_dbe: 'DBE = 8 − (8/2) + 0 + 1 = 5 → Terdiri dari 1 cincin benzena (4 DBE: 1 cincin + 3 ikatan rangkap) + 1 ikatan rangkap C=O aldehida (1 DBE).',
+        skor_keyakinan: '99% (Terverifikasi 4 Spektra)',
+        daftar_gugus_fungsi: [
+          { nama: 'Gugus Aldehida (–CH=O)', bukti: '¹H NMR singlet paling kiri δ ~9,83 ppm (1H), FTIR ~1666 cm⁻¹ (C=O) & doublet Fermi ~2840/2740 cm⁻¹' },
+          { nama: 'Hidroksil Fenolik (Ar–OH)', bukti: 'FTIR pita lebar ~3180 cm⁻¹ & ¹H NMR sinyal melebar δ ~6,2–6,5 ppm (1H)' },
+          { nama: 'Gugus Metoksi (Ar–OCH₃)', bukti: '¹H NMR singlet tajam δ ~3,97 ppm (3H) & ¹³C NMR ~56,2 ppm' },
+          { nama: 'Cincin Benzena Trisubstitusi (1,2,4-)', bukti: '¹H NMR 3 sinyal aromatik di wilayah 7,0–7,5 ppm (3H) & EI-MS M⁺• = m/z 152' }
+        ],
+        analisis_per_spektrum: [
+          {
+            instrumen: 'EI-MS (Spektrum Massa)',
+            puncak_kunci: 'm/z 152 (M⁺•, ~95%), m/z 151 ([M − H]⁺, 100% Base Peak), m/z 123 (~15%), m/z 109 (~18%), m/z 81 (~22%)',
+            interpretasi: 'Puncak m/z 152 dan puncak dasar m/z 151 ([M − 1]⁺ akibat pelepasan radikal •H dari gugus aldehida membentuk kation benzoil terstabilkan) adalah sidik jari khas aldehida aromatik.'
+          },
+          {
+            instrumen: 'FTIR (KBr Disc)',
+            puncak_kunci: '~3180 cm⁻¹ (O–H fenol lebar), ~2840 & 2740 cm⁻¹ (C–H aldehida), ~1666 cm⁻¹ (C=O), ~1589 & 1510 cm⁻¹ (C=C aromatik)',
+            interpretasi: 'Kombinasi serapan lebar O–H fenol (~3180 cm⁻¹), doublet lemah C–H aldehida di bawah 2850 cm⁻¹, dan karbonil terkonjugasi di ~1666 cm⁻¹ memastikan struktur hidroksibenzaldehida.'
+          },
+          {
+            instrumen: '¹H NMR (CDCl₃)',
+            puncak_kunci: '~9,83 ppm (1H, s, –CHO); ~7,42 ppm (2H, m, Ar–H); ~7,04 ppm (1H, d, Ar–H); ~6,25 ppm (1H, br s, –OH); ~3,97 ppm (3H, s, –OCH₃)',
+            interpretasi: 'Sinyal paling downfield di ~9,83 ppm adalah tanda mutlak proton aldehida (–CHO). Tiga proton di 7,0–7,5 ppm menunjukkan cincin benzena tersubstitusi tiga, dan singlet 3H di ~3,97 ppm adalah gugus metoksi (–OCH₃).'
+          },
+          {
+            instrumen: '¹³C NMR (CDCl₃)',
+            puncak_kunci: '8 garis sinyal: ~190,9 (C=O); ~151,7; ~147,2; ~129,9; ~127,6; ~114,4; ~108,8; dan ~56,2 ppm (–OCH₃)',
+            interpretasi: 'Delapan sinyal karbon unik: 1 karbonil aldehida (~190,9 ppm), 6 karbon cincin benzena aromatik (108–152 ppm), dan 1 karbon metoksi (~56,2 ppm).'
+          }
+        ],
+        jalur_fragmentasi_ms: [
+          { mz: 'm/z 152 (~95%)', keterangan: 'Ion Molekul M⁺• [C₈H₈O₃]⁺•' },
+          { mz: 'm/z 151 (100%)', keterangan: 'Base Peak [M − H]⁺ (Lepas •H aldehida)' },
+          { mz: 'm/z 123 (~15%)', keterangan: '[151 − 28]⁺ (Lepas gas CO dari karbonil)' },
+          { mz: 'm/z 109 → 81', keterangan: 'Lepas •CH₃ (15 Da) lalu CO (28 Da)' }
+        ],
+        kesimpulan_komprehensif: 'Vanilin (C₈H₈O₃, BM 152,15, DBE = 5) teridentifikasi pasti dari sinyal khas aldehida pada ¹H NMR (~9,83 ppm) dan ¹³C NMR (~190,9 ppm), puncak pasangan M⁺•/[M−1]⁺ pada MS (m/z 152 & 151), gugus metoksi (singlet 3H di ~3,97 ppm), gugus –OH fenol (IR ~3180 cm⁻¹), serta pola substitusi 1,2,4 pada cincin benzena.',
+        versi_super_sederhana: '1) ¹H NMR punya puncak jauh di kiri dekat angka 10 ppm (tanda mutlak gugus aldehida –CHO) dan puncak di area 7–7,5 ppm (punya cincin benzena). 2) Ada singlet 3H di ~4,0 ppm (gugus –OCH₃). 3) MS punya puncak kembar tinggi di 152 dan 151. Ini adalah Vanilin!'
+      }
+    };
+
+    // Deterministic DBE calculator from molecular formula (anti-hallucination check)
+    function computeDeterministicDBE(formulaStr) {
+      if (!formulaStr || typeof formulaStr !== 'string') return null;
+      // Convert subscript digits if any to normal ASCII digits
+      var normalized = formulaStr
+        .replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3').replace(/₄/g, '4')
+        .replace(/₅/g, '5').replace(/₆/g, '6').replace(/₇/g, '7').replace(/₈/g, '8').replace(/₉/g, '9')
+        .replace(/\s+/g, '');
+      var regex = /([A-Z][a-z]?)(\d*)/g;
+      var counts = {};
+      var match;
+      var matchedAny = false;
+      while ((match = regex.exec(normalized)) !== null) {
+        matchedAny = true;
+        var el = match[1];
+        var num = match[2] ? parseInt(match[2], 10) : 1;
+        counts[el] = (counts[el] || 0) + num;
+      }
+      if (!matchedAny || !counts.C) return null;
+      var C = counts.C || 0;
+      var H = counts.H || 0;
+      var N = counts.N || 0;
+      var X = (counts.F || 0) + (counts.Cl || 0) + (counts.Br || 0) + (counts.I || 0);
+      var dbe = C - (H / 2) - (X / 2) + (N / 2) + 1;
+      return Math.round(dbe * 10) / 10;
+    }
+
+    // Storage helpers
+    function getStoredApiKey() {
+      try { return localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setStoredApiKey(val) {
+      try { localStorage.setItem(STORAGE_KEY, val); return true; } catch (e) { return false; }
+    }
+    function clearStoredApiKey() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+    function getPreferredModel() {
+      try { return localStorage.getItem(MODEL_STORAGE_KEY) || 'auto'; } catch (e) { return 'auto'; }
+    }
+    function savePreferredModel(val) {
+      try { localStorage.setItem(MODEL_STORAGE_KEY, val); } catch (e) {}
+    }
+
+    function updateApiKeyUI() {
+      var key = getStoredApiKey();
+      var dot = document.getElementById('apiKeyDot');
+      var label = document.getElementById('apiKeyLabel');
+      var btn = document.getElementById('apiKeyStatusBtn');
+      if (key.trim().length > 10) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'API Key: Tersimpan';
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white hover:bg-emerald-800 transition shadow-sm cursor-pointer';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'API Key: Belum Diatur';
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-700 transition shadow-sm cursor-pointer';
+      }
+    }
+
+    function openApiKeyModal() {
+      var input = document.getElementById('apiKeyInput');
+      input.value = getStoredApiKey();
+      var testBox = document.getElementById('apiTestStatus');
+      testBox.classList.add('hidden');
+      var modal = document.getElementById('apiKeyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(function () { input.focus(); }, 20);
+    }
+
+    function closeApiKeyModal() {
+      var modal = document.getElementById('apiKeyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveApiKey() {
+      var val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('Masukkan Gemini API Key yang valid terlebih dahulu.', 'error');
+        return;
+      }
+      if (!setStoredApiKey(val)) {
+        showToast('Browser memblokir penyimpanan localStorage.', 'error');
+        return;
+      }
+      updateApiKeyUI();
+      closeApiKeyModal();
+      showToast('Gemini API Key berhasil disimpan di browser Anda.', 'success');
+    }
+
+    function removeApiKey() {
+      clearStoredApiKey();
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyUI();
+      closeApiKeyModal();
+      showToast('Gemini API Key telah dihapus dari browser.', 'info');
+    }
+
+    // Live API Key Connection Tester inside Modal
+    async function testGeminiApiKey() {
+      var key = document.getElementById('apiKeyInput').value.trim();
+      var box = document.getElementById('apiTestStatus');
+      var btn = document.getElementById('testApiBtn');
+      if (!key) {
+        box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800';
+        box.textContent = 'Masukkan API Key terlebih dahulu sebelum mengetes.';
+        box.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengetes...';
+      box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-indigo-50 border-indigo-200 text-indigo-800';
+      box.textContent = 'Menghubungi Google AI Studio (menguji model gratis)...';
+      box.classList.remove('hidden');
+
+      var lastErr = '';
+      for (var i = 0; i < AUTO_FALLBACK_MODELS.length; i++) {
+        var modelId = AUTO_FALLBACK_MODELS[i];
+        try {
+          var res = await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/' + modelId + ':generateContent?key=' + encodeURIComponent(key),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: 'Balas hanya dengan kata: OK' }] }],
+                generationConfig: { maxOutputTokens: 10 }
+              })
+            }
+          );
+          var data = await res.json().catch(function () { return null; });
+          if (res.ok) {
+            box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800';
+            box.textContent = 'Berhasil terhubung! API Key aktif dan merespons lewat model: ' + modelId;
+            btn.disabled = false;
+            btn.textContent = 'Tes Koneksi';
+            return;
+          }
+          lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            break; // Invalid key, no need to retry other models
+          }
+        } catch (e) {
+          lastErr = e.message || 'Gagal terhubung ke jaringan.';
+        }
+      }
+
+      box.className = 'rounded-xl p-2.5 text-xs font-medium border bg-rose-50 border-rose-200 text-rose-800';
+      box.textContent = 'Koneksi gagal: ' + lastErr;
+      btn.disabled = false;
+      btn.textContent = 'Tes Koneksi';
+    }
+
+    function showToast(msg, type) {
+      var banner = document.getElementById('toastBanner');
+      var textEl = document.getElementById('toastText');
+      textEl.textContent = msg;
+      banner.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+      if (type === 'error') {
+        banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      } else {
+        banner.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-800');
+      }
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, type === 'error' ? 8000 : 5000);
+    }
+
+    function hideToast() {
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // MULTI-UPLOAD + AUTOMATIC IMAGE COMPRESSION (FREE-TIER FRIENDLY)
+    // =========================================================================
+    function renderUploadSlots() {
+      var container = document.getElementById('spectrumSlotsContainer');
+      container.innerHTML = SPECTRUM_SLOTS.map(function (slot) {
+        var item = uploadedSpectra[slot.id];
+        if (item) {
+          return '' +
+            '<div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border border-indigo-200 bg-indigo-50/40">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<img src="' + item.dataUrl + '" alt="' + slot.label + '" class="w-11 h-11 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />' +
+            '<div class="min-w-0">' +
+            '<div class="flex items-center gap-1.5">' +
+            '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + slot.badgeColor + '">' + slot.label + '</span>' +
+            '<span class="text-[10px] font-mono text-slate-400">' + item.sizeKb + ' KB</span>' +
+            '</div>' +
+            '<p class="text-[11px] font-medium text-slate-700 truncate mt-0.5">' + escapeHtml(item.fileName) + '</p>' +
+            '</div>' +
+            '</div>' +
+            '<button onclick="removeSlotFile(\'' + slot.id + '\')" title="Hapus gambar" class="px-2 py-1 rounded-lg text-[11px] font-bold text-rose-600 hover:bg-rose-100 transition shrink-0 cursor-pointer">Hapus</button>' +
+            '</div>';
+        }
+        return '' +
+          '<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white hover:bg-slate-50 transition cursor-pointer">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+          '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ' + slot.badgeColor + '">' + slot.label + '</span>' +
+          '<span class="text-[11px] text-slate-400 truncate">' + slot.hint + '</span>' +
+          '</div>' +
+          '<span class="text-[11px] font-semibold text-indigo-600 shrink-0">+ Pilih Foto</span>' +
+          '<input type="file" accept="image/*" class="hidden" onchange="handleSingleSlotFile(\'' + slot.id + '\', this.files); this.value=\'\'" />' +
+          '</label>';
+      }).join('');
+    }
+
+    function isImageFile(file) {
+      return !!(file && ((file.type && file.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || '')));
+    }
+
+    // Compresses large spectrum images to max 1600px JPEG (keeps peak labels crisp while cutting payload 60-85%)
+    function compressAndStoreImage(slotId, file) {
+      if (!isImageFile(file)) {
+        showToast('File "' + (file ? file.name : '') + '" bukan gambar yang didukung.', 'error');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var rawDataUrl = e.target.result;
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var maxDim = 1600;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            var compressedUrl = canvas.toDataURL('image/jpeg', 0.84);
+            var base64Data = compressedUrl.split(',')[1] || '';
+            var sizeKb = Math.max(1, Math.round((base64Data.length * 3) / 4 / 1024));
+
+            uploadedSpectra[slotId] = {
+              fileName: file.name,
+              mimeType: 'image/jpeg',
+              base64Data: base64Data,
+              dataUrl: compressedUrl,
+              sizeKb: sizeKb
+            };
+            renderUploadSlots();
+          } catch (err) {
+            // Fallback to raw image if canvas fails
+            var base64Raw = (typeof rawDataUrl === 'string' && rawDataUrl.indexOf(',') !== -1) ? rawDataUrl.split(',')[1] : '';
+            uploadedSpectra[slotId] = {
+              fileName: file.name,
+              mimeType: file.type || 'image/png',
+              base64Data: base64Raw,
+              dataUrl: rawDataUrl,
+              sizeKb: Math.max(1, Math.round((base64Raw.length * 3) / 4 / 1024))
+            };
+            renderUploadSlots();
+          }
+        };
+        img.onerror = function () {
+          showToast('Gagal memproses gambar "' + file.name + '".', 'error');
+        };
+        img.src = rawDataUrl;
+      };
+      reader.onerror = function () {
+        showToast('Gagal membaca file "' + file.name + '".', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSingleSlotFile(slotId, files) {
+      if (files && files[0]) compressAndStoreImage(slotId, files[0]);
+    }
+
+    function detectSlotFromFilename(fileName) {
+      var lower = (fileName || '').toLowerCase();
+      if (lower.indexOf('ir') !== -1 || lower.indexOf('ftir') !== -1) return 'ir';
+      if (lower.indexOf('ms') !== -1 || lower.indexOf('mass') !== -1) return 'ms';
+      if (lower.indexOf('13c') !== -1 || lower.indexOf('cnmr') !== -1) return 'cnmr';
+      if (lower.indexOf('1h') !== -1 || lower.indexOf('hnmr') !== -1 || lower.indexOf('nmr') !== -1) return 'hnmr';
+      if (lower.indexOf('uv') !== -1) return 'uv';
+      return null;
+    }
+
+    function handleMasterFiles(files) {
+      if (!files || !files.length) return;
+      var validFiles = Array.prototype.slice.call(files).filter(function (file) {
+        if (isImageFile(file)) return true;
+        showToast('File "' + file.name + '" dilewati karena bukan gambar.', 'error');
+        return false;
+      }).slice(0, SPECTRUM_SLOTS.length);
+      if (!validFiles.length) return;
+
+      var reserved = {};
+      SPECTRUM_SLOTS.forEach(function (s) { if (uploadedSpectra[s.id]) reserved[s.id] = true; });
+      var assignments = new Array(validFiles.length);
+      var unassigned = [];
+
+      validFiles.forEach(function (file, idx) {
+        var detected = detectSlotFromFilename(file.name);
+        if (detected && !reserved[detected]) {
+          reserved[detected] = true;
+          assignments[idx] = detected;
+        } else {
+          unassigned.push(idx);
+        }
+      });
+
+      var remainingSlots = SPECTRUM_SLOTS.map(function (s) { return s.id; }).filter(function (id) { return !reserved[id]; });
+      var fallbackOrder = remainingSlots.concat(SPECTRUM_SLOTS.map(function (s) { return s.id; }));
+      unassigned.forEach(function (fileIdx, pos) {
+        assignments[fileIdx] = fallbackOrder[pos] || SPECTRUM_SLOTS[fileIdx % SPECTRUM_SLOTS.length].id;
+      });
+
+      validFiles.forEach(function (file, idx) {
+        compressAndStoreImage(assignments[idx], file);
+      });
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('masterDropzone').classList.add('border-indigo-500', 'bg-indigo-50');
+    }
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('masterDropzone').classList.remove('border-indigo-500', 'bg-indigo-50');
+    }
+    function handleMasterDrop(e) {
+      e.preventDefault();
+      document.getElementById('masterDropzone').classList.remove('border-indigo-500', 'bg-indigo-50');
+      if (e.dataTransfer && e.dataTransfer.files) handleMasterFiles(e.dataTransfer.files);
+    }
+    function removeSlotFile(slotId) {
+      uploadedSpectra[slotId] = null;
+      renderUploadSlots();
+    }
+    function clearAllUploads() {
+      SPECTRUM_SLOTS.forEach(function (s) { uploadedSpectra[s.id] = null; });
+      renderUploadSlots();
+      showToast('Semua slot unggahan spektra telah dikosongkan.', 'info');
+    }
+
+    // =========================================================================
+    // SMART GEMINI API CALL WITH AUTOMATIC FALLBACK & RETRY
+    // =========================================================================
+    function sleepMs(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    async function callSingleGeminiModel(apiKey, modelId, parts) {
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 65000) : null;
+      try {
+        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':generateContent?key=' + encodeURIComponent(apiKey);
+        var fetchOptions = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: parts }],
+            generationConfig: {
+              temperature: 0.15,
+              responseMimeType: 'application/json'
+            }
+          })
+        };
+        if (controller) fetchOptions.signal = controller.signal;
+
+        var response = await fetch(endpoint, fetchOptions);
+        var rawBody = await response.text();
+        var payload = null;
+        if (rawBody) {
+          try { payload = JSON.parse(rawBody); } catch (_) { payload = null; }
+        }
+
+        if (!response.ok) {
+          var errMsg = (payload && payload.error && payload.error.message) ? payload.error.message : ('HTTP ' + response.status);
+          var err = new Error(errMsg);
+          err.status = response.status;
+          throw err;
+        }
+
+        if (!payload || !Array.isArray(payload.candidates) || payload.candidates.length === 0) {
+          var blockReason = payload && payload.promptFeedback && payload.promptFeedback.blockReason;
+          throw new Error(blockReason ? ('Permintaan diblokir: ' + blockReason) : 'Respons API kosong.');
+        }
+
+        var firstCandidate = payload.candidates[0];
+        var rawText = (firstCandidate.content && Array.isArray(firstCandidate.content.parts))
+          ? firstCandidate.content.parts.map(function (p) { return p.text || ''; }).join('')
+          : '';
+        var cleanedJson = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+        if (!cleanedJson) throw new Error('Model tidak mengembalikan data JSON.');
+
+        var parsedResult = JSON.parse(cleanedJson);
+        if (!parsedResult || typeof parsedResult !== 'object' || Array.isArray(parsedResult)) {
+          throw new Error('Format JSON hasil analisis tidak valid.');
+        }
+        return parsedResult;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+
+    async function analyzeWithGemini() {
+      var apiKey = getStoredApiKey().trim();
+      if (!apiKey) {
+        openApiKeyModal();
+        showToast('Masukkan Gemini API Key Anda terlebih dahulu untuk menganalisis foto spektra.', 'error');
+        return;
+      }
+
+      var uploadedEntries = SPECTRUM_SLOTS.filter(function (s) { return uploadedSpectra[s.id] !== null; });
+      if (uploadedEntries.length === 0) {
+        showToast('Unggah minimal 1 gambar spektra (IR, MS, ¹H NMR, ¹³C NMR, atau UV-Vis) terlebih dahulu.', 'error');
+        return;
+      }
+
+      var btn = document.getElementById('analyzeBtn');
+      var btnText = document.getElementById('analyzeBtnText');
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+      hideToast();
+
+      try {
+        var candidates = document.getElementById('candidateListInput').value.trim();
+        var manualNotes = document.getElementById('manualNotesInput').value.trim();
+
+        var systemPrompt = [
+          'Anda adalah profesor ahli kimia organik dan spektroskopi (Identifikasi Senyawa Organik).',
+          'Analisis gambar spektra yang diberikan dengan sangat teliti, akurat, dan edukatif dalam Bahasa Indonesia.',
+          'Gunakan prinsip elusidasi struktur: baca puncak ion molekul M+• dan fragmentasi di MS, gugus fungsi di IR, pergeseran kimia & pola splitting (n+1) di 1H NMR, jumlah garis karbon di 13C NMR, dan kromofor di UV-Vis, lalu hitung DBE (Double Bond Equivalent = C - H/2 - X/2 + N/2 + 1).',
+          candidates ? ('Daftar kandidat senyawa yang mungkin (pilih yang paling cocok secara ilmiah jika sesuai): ' + candidates) : 'Tidak ada daftar kandidat; tentukan senyawa secara terbuka dari bukti spektra.',
+          manualNotes ? ('Catatan tambahan dari pengguna: ' + manualNotes) : '',
+          'Kembalikan HANYA JSON valid (tanpa markdown ```json) dengan struktur persis berikut:',
+          '{',
+          '  "nama_umum": "string",',
+          '  "nama_iupac": "string",',
+          '  "rumus_molekul": "string (contoh: C6H8O3)",',
+          '  "berat_molekul": "string (contoh: 128,13 g/mol (M+• = 128))",',
+          '  "smiles": "string SMILES valid untuk render struktur 2D",',
+          '  "dbe": 3,',
+          '  "ringkasan_dbe": "string perhitungan dan makna DBE",',
+          '  "skor_keyakinan": "string (contoh: 96%)",',
+          '  "daftar_gugus_fungsi": [ { "nama": "string", "bukti": "string" } ],',
+          '  "analisis_per_spektrum": [ { "instrumen": "string", "puncak_kunci": "string", "interpretasi": "string" } ],',
+          '  "jalur_fragmentasi_ms": [ { "mz": "string", "keterangan": "string" } ],',
+          '  "kesimpulan_komprehensif": "string penjelasan runtut pertanggungjawaban ilmiah",',
+          '  "versi_super_sederhana": "string ringkasan 30 detik bahasa sehari-hari yang sangat mudah dipahami mahasiswa"',
+          '}'
+        ].filter(Boolean).join('\n');
+
+        var parts = [{ text: systemPrompt }];
+        uploadedEntries.forEach(function (slot) {
+          var item = uploadedSpectra[slot.id];
+          parts.push({ text: 'Gambar Spektrum untuk instrumen: ' + slot.label + ' (' + item.fileName + ')' });
+          parts.push({
+            inlineData: {
+              mimeType: item.mimeType,
+              data: item.base64Data
+            }
+          });
+        });
+
+        var selectedMode = document.getElementById('modelSelect').value;
+        var modelQueue = selectedMode === 'auto' ? AUTO_FALLBACK_MODELS.slice() : [selectedMode];
+
+        var parsedResult = null;
+        var usedModel = null;
+        var errorsLog = [];
+
+        for (var i = 0; i < modelQueue.length; i++) {
+          var modelId = modelQueue[i];
+          btnText.textContent = 'Menganalisis via ' + modelId + (i > 0 ? ' (fallback)...' : '...');
+          try {
+            parsedResult = await callSingleGeminiModel(apiKey, modelId, parts);
+            usedModel = modelId;
+            break;
+          } catch (err) {
+            var status = err.status || 0;
+            var msg = (err.name === 'AbortError') ? 'Timeout 65 detik' : (err.message || 'Error');
+            errorsLog.push(modelId + ': ' + msg);
+            // Stop immediately if API key itself is unauthorized/invalid
+            if (status === 401 || status === 403 || (status === 400 && msg.toLowerCase().indexOf('api key') !== -1)) {
+              throw new Error('API Key tidak valid atau dibatasi (' + msg + '). Cek kembali kunci Anda di Google AI Studio.');
+            }
+            // Retryable/fallback errors: 429 (quota/RPM), 503 (busy/overloaded), 500, 404, timeout
+            if (i < modelQueue.length - 1) {
+              await sleepMs(700);
+              continue;
+            }
+            throw new Error('Semua model sedang sibuk/limit. Detail: ' + errorsLog.join(' | '));
+          }
+        }
+
+        lastUsedModel = usedModel;
+        activeDetailTab = 0;
+        renderElucidationResults(parsedResult, false);
+        showToast('Analisis selesai menggunakan model ' + usedModel + '!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menganalisis spektra: ' + (err && err.message ? err.message : 'Kesalahan tidak dikenal.'), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75');
+        btnText.textContent = 'Identifikasi Senyawa Sekarang';
+      }
+    }
+
+    function loadDemoPreset(key) {
+      var data = DEMO_PRESETS[key];
+      if (!data) return;
+      lastUsedModel = null;
+      activeDetailTab = 0;
+      renderElucidationResults(data, true);
+      showToast('Menampilkan studi kasus bawaan: ' + data.nama_umum + ' (' + data.rumus_molekul + ').', 'info');
+    }
+
+    function renderSmilesCanvas(smiles) {
+      var canvas = document.getElementById('smiles2dCanvas');
+      var fallback = document.getElementById('smilesFallbackBox');
+      if (!canvas || !fallback) return;
+
+      if (!smiles || typeof SmilesDrawer === 'undefined') {
+        canvas.classList.add('hidden');
+        fallback.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        var ctx = canvas.getContext && canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        var drawer = new SmilesDrawer.SmiDrawer({
+          width: 320,
+          height: 220,
+          bondThickness: 1.8,
+          fontSizeLarge: 13,
+          fontSizeSmall: 9,
+          padding: 18
+        });
+        drawer.draw(smiles, '#smiles2dCanvas', 'light', function () {
+          canvas.classList.remove('hidden');
+          fallback.classList.add('hidden');
+        }, function () {
+          canvas.classList.add('hidden');
+          fallback.classList.remove('hidden');
+        });
+      } catch (e) {
+        canvas.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function renderTabsButtonsHtml(spectraList) {
+      return spectraList.map(function (sp, idx) {
+        var isAct = idx === activeDetailTab;
+        return '' +
+          '<button onclick="switchDetailTab(' + idx + ')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ' +
+          (isAct ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200') + '">' +
+          escapeHtml(sp.instrumen) +
+          '</button>';
+      }).join('');
+    }
+
+    function renderActiveSpectrumCardHtml(activeSpec) {
+      if (!activeSpec) return '';
+      return '' +
+        '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<span class="text-xs font-extrabold text-slate-900">' + escapeHtml(activeSpec.instrumen) + '</span>' +
+        '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-100 text-indigo-800">' + escapeHtml(activeSpec.puncak_kunci) + '</span>' +
+        '</div>' +
+        '<p class="text-xs text-slate-700 leading-relaxed">' + escapeHtml(activeSpec.interpretasi) + '</p>' +
+        '</div>';
+    }
+
+    function switchDetailTab(idx) {
+      if (!currentResultData) return;
+      var spectraList = Array.isArray(currentResultData.analisis_per_spektrum) ? currentResultData.analisis_per_spektrum : [];
+      if (idx < 0 || idx >= spectraList.length) return;
+      activeDetailTab = idx;
+      var tabsEl = document.getElementById('detailTabButtons');
+      var cardEl = document.getElementById('activeSpectrumCard');
+      if (tabsEl && cardEl) {
+        tabsEl.innerHTML = renderTabsButtonsHtml(spectraList);
+        cardEl.innerHTML = renderActiveSpectrumCardHtml(spectraList[activeDetailTab]);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderElucidationResults(data, isDemo) {
+      if (!data || typeof data !== 'object') return;
+      currentResultData = data;
+      var panel = document.getElementById('resultsPanel');
+
+      var spectraList = Array.isArray(data.analisis_per_spektrum) ? data.analisis_per_spektrum : [];
+      if (activeDetailTab >= spectraList.length) activeDetailTab = 0;
+      var activeSpec = spectraList[activeDetailTab] || null;
+      var groupsList = Array.isArray(data.daftar_gugus_fungsi) ? data.daftar_gugus_fungsi : [];
+      var msList = Array.isArray(data.jalur_fragmentasi_ms) ? data.jalur_fragmentasi_ms : [];
+
+      // Deterministic DBE Validation
+      var calcDbe = computeDeterministicDBE(data.rumus_molekul);
+      var aiDbeNum = Number(data.dbe);
+      var dbeCheckBadge = '';
+      if (calcDbe !== null) {
+        if (!isNaN(aiDbeNum) && Math.abs(calcDbe - aiDbeNum) < 0.01) {
+          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">DBE Terverifikasi Matematis (' + calcDbe + ')</span>';
+        } else {
+          dbeCheckBadge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Koreksi Matematis: DBE Rumus = ' + calcDbe + '</span>';
+        }
+      }
+
+      var groupsHtml = groupsList.map(function (g, idx) {
+        return '' +
+          '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex items-start gap-2.5">' +
+          '<span class="w-5 h-5 rounded-md bg-indigo-600 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
+          '<div class="min-w-0">' +
+          '<div class="text-xs font-bold text-slate-900">' + escapeHtml(g.nama) + '</div>' +
+          '<div class="text-[11px] text-slate-600 mt-0.5 leading-snug">' + escapeHtml(g.bukti) + '</div>' +
+          '</div>' +
+          '</div>';
+      }).join('');
+
+      var msPathwayHtml = msList.length > 0
+        ? '<div class="pt-3 border-t border-slate-100">' +
+        '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Jalur Fragmentasi Spektrum Massa (MS)</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+        msList.map(function (frag) {
+          return '' +
+            '<div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/80">' +
+            '<div class="font-mono text-xs font-extrabold text-rose-700">' + escapeHtml(frag.mz) + '</div>' +
+            '<div class="text-[11px] text-slate-700 mt-0.5">' + escapeHtml(frag.keterangan) + '</div>' +
+            '</div>';
+        }).join('') +
+        '</div>' +
+        '</div>'
+        : '';
+
+      panel.innerHTML = '' +
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ' + (isDemo ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200') + '">' +
+        (isDemo ? 'Mode Demo Bawaan' : ('Hasil Gemini AI (' + escapeHtml(lastUsedModel || 'Auto') + ')')) +
+        '</span>' +
+        '<span class="text-xs font-mono font-semibold text-slate-500">Keyakinan: ' + escapeHtml(data.skor_keyakinan || 'Tinggi') + '</span>' +
+        dbeCheckBadge +
+        '</div>' +
+        '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-900 text-amber-300">DBE = ' + escapeHtml(calcDbe !== null ? calcDbe : (data.dbe !== undefined && data.dbe !== null ? data.dbe : '-')) + '</span>' +
+        '</div>' +
+
+        '<div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">' +
+        '<div class="md:col-span-7 space-y-2.5">' +
+        '<div>' +
+        '<div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Senyawa Teridentifikasi</div>' +
+        '<h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">' + escapeHtml(data.nama_umum || '-') + '</h2>' +
+        '<p class="text-xs font-medium text-slate-500 mt-0.5">IUPAC: <strong class="text-slate-700">' + escapeHtml(data.nama_iupac || '-') + '</strong></p>' +
+        '</div>' +
+
+        '<div class="grid grid-cols-2 gap-2 pt-1">' +
+        '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
+        '<div class="text-[10px] font-bold uppercase text-slate-400">Rumus Molekul</div>' +
+        '<div class="font-mono text-sm font-extrabold text-slate-900 mt-0.5">' + escapeHtml(data.rumus_molekul || '-') + '</div>' +
+        '</div>' +
+        '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
+        '<div class="text-[10px] font-bold uppercase text-slate-400">Berat Molekul</div>' +
+        '<div class="font-mono text-xs font-extrabold text-slate-900 mt-1">' + escapeHtml(data.berat_molekul || '-') + '</div>' +
+        '</div>' +
+        '</div>' +
+
+        '<div class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">' +
+        '<span class="font-mono font-bold text-amber-400 block mb-0.5">Analisis Ketidakjenuhan (DBE):</span>' +
+        escapeHtml(data.ringkasan_dbe || '-') +
+        '</div>' +
+        '</div>' +
+
+        '<div class="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-3 flex flex-col items-center justify-center">' +
+        '<div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Struktur 2D Molekul</div>' +
+        '<canvas id="smiles2dCanvas" width="320" height="220" class="max-w-full h-auto"></canvas>' +
+        '<div id="smilesFallbackBox" class="hidden py-8 px-4 text-center">' +
+        '<div class="text-xs font-bold text-slate-700">Struktur 2D (SMILES)</div>' +
+        '<div class="font-mono text-[11px] text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 mt-2 break-all">' + escapeHtml(data.smiles || '-') + '</div>' +
+        '</div>' +
+        '<div class="text-[10px] font-mono text-slate-400 mt-1 truncate max-w-full">SMILES: ' + escapeHtml(data.smiles || '-') + '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card">' +
+        '<div class="flex items-center justify-between mb-3">' +
+        '<h3 class="text-sm font-extrabold text-slate-900">Gugus Fungsi &amp; Fragmen Struktural Teridentifikasi</h3>' +
+        '<span class="text-[11px] font-mono text-slate-500">' + groupsList.length + ' Gugus</span>' +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + groupsHtml + '</div>' +
+        '</div>' +
+
+        '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 print-card anim-card space-y-4">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<div>' +
+        '<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Pembahasan Edukatif Per Instrumen</span>' +
+        '<h3 class="text-sm font-extrabold text-slate-900">Interpretasi Puncak Kunci &amp; Pola Fragmentasi</h3>' +
+        '</div>' +
+        '<div id="detailTabButtons" class="flex flex-wrap gap-1.5 no-print">' + renderTabsButtonsHtml(spectraList) + '</div>' +
+        '</div>' +
+
+        '<div id="activeSpectrumCard">' + renderActiveSpectrumCardHtml(activeSpec) + '</div>' +
+
+        '<div class="hidden print:block space-y-2">' +
+        spectraList.map(function (sp) {
+          return '<div class="p-2.5 rounded-lg border border-slate-200 text-xs"><strong>' + escapeHtml(sp.instrumen) + ' (' + escapeHtml(sp.puncak_kunci) + '):</strong> ' + escapeHtml(sp.interpretasi) + '</div>';
+        }).join('') +
+        '</div>' +
+
+        msPathwayHtml +
+        '</div>' +
+
+        '<div class="bg-white rounded-2xl border-2 border-slate-900 shadow-sm p-5 print-card anim-card space-y-4">' +
+        '<div>' +
+        '<span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Pertanggungjawaban Ilmiah</span>' +
+        '<h3 class="text-sm font-extrabold text-slate-900">Kesimpulan Komprehensif Elusidasi Struktur</h3>' +
+        '<p class="text-xs text-slate-700 leading-relaxed mt-1.5">' + escapeHtml(data.kesimpulan_komprehensif || '-') + '</p>' +
+        '</div>' +
+
+        '<div class="rounded-xl bg-amber-50 border border-amber-300 p-4">' +
+        '<div class="flex items-center gap-2 mb-1">' +
+        '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500 text-white">Versi Super Sederhana</span>' +
+        '<span class="text-xs font-extrabold text-slate-900">Inti Jawaban dalam 30 Detik</span>' +
+        '</div>' +
+        '<p class="text-xs text-slate-800 leading-relaxed">' + escapeHtml(data.versi_super_sederhana || '-') + '</p>' +
+        '</div>' +
+        '</div>';
+
+      if (smilesRenderTimer) clearTimeout(smilesRenderTimer);
+      smilesRenderTimer = setTimeout(function () {
+        renderSmilesCanvas(data.smiles);
+      }, 30);
+    }
+
+    // =========================================================================
+    // PART B: INTERACTIVE EDUCATION MODULE (CAFFEINE ELUCIDATION FROM ISO REPO)
+    // =========================================================================
+    var showAnnotations = true;
+    var activeEduTab = 'overview';
+    var activePart = 'CO';
+    var selectedPeak = { uv: '274', ir: '1702', ms: '194', nmr: '7.51' };
+
+    var FUNCTIONAL_GROUPS = [
+      {
+        key: 'CO',
+        num: '1',
+        shortName: 'Dua Karbonil Amida/Urea Siklik (C2=O & C6=O)',
+        countLabel: '2 Gugus C=O',
+        badgeClass: 'bg-purple-100 text-purple-800',
+        borderClass: 'border-purple-300',
+        dotColor: '#9333ea',
+        summary: 'Terbaca kuat di FTIR (1702 & 1662 cm⁻¹) dan lepas sebagai CH₃NCO & CO di EI-MS (m/z 137 & 109).',
+        desc: 'Dua ikatan rangkap karbonil (C=O) yang tidak ekuivalen secara elektronik: C2=O berada di antara dua nitrogen (karbonil urea siklik, 1702 cm⁻¹), sedangkan C6=O terkonjugasi langsung dengan ikatan rangkap C4=C5 sehingga frekuensinya turun menjadi 1662 cm⁻¹.',
+        modalSpectra: [
+          {
+            specType: 'ir',
+            peakId: '1702',
+            instrumentTitle: 'Spektrum FTIR (SDBS No. 1898, KBr Disc)',
+            highlightText: 'Doublet Sangat Tajam: 1702 cm⁻¹ (C2=O) & 1662 cm⁻¹ (C6=O)',
+            explanation: 'Kedua pita paling dalam di seluruh spektrum IR ini adalah sidik jari utama dua gugus karbonil amida siklik pada kafein. Tidak adanya pita O–H/N–H di atas 3200 cm⁻¹ memastikan keduanya adalah amida tersier.'
+          },
+          {
+            specType: 'ms',
+            peakId: '109',
+            instrumentTitle: 'Spektrum Massa / EI-MS (NIST)',
+            highlightText: 'Pelepasan CH₃NCO (−57 Da → m/z 137) & CO (−28 Da → m/z 109)',
+            explanation: 'Pada EI-MS, gugus C2=O lepas terlebih dahulu bersama N1–CH₃ sebagai metil isosianat (57 Da) menghasilkan m/z 137, lalu gugus C6=O lepas sebagai gas CO (28 Da) menghasilkan puncak fragmen utama m/z 109 (72%).'
+          }
+        ]
+      },
+      {
+        key: 'C8H',
+        num: '2',
+        shortName: 'Proton Hetero-aromatik Imidazol (C8–H)',
+        countLabel: '1 Gugus =C–H (sp²)',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        borderClass: 'border-rose-300',
+        dotColor: '#e11d48',
+        summary: 'Singlet paling downfield di ¹H NMR (δ 7,51 ppm, 1H) dan uluran =C–H sp² di FTIR (3114 cm⁻¹).',
+        desc: 'Satu-satunya atom hidrogen yang terikat langsung pada kerangka cincin purin (karbon sp² posisi C-8 yang diapit atom elektronegatif N-7 dan N-9). Karena tidak memiliki proton tetangga pada jarak 3 ikatan, sinyalnya muncul sebagai singlet tajam.',
+        modalSpectra: [
+          {
+            specType: 'nmr',
+            peakId: '7.51',
+            instrumentTitle: 'Spektrum ¹H NMR (SDBS Eksperimental, CDCl₃)',
+            highlightText: 'Sinyal Singlet 1H pada δ 7,51 ppm (Paling Kiri / Downfield)',
+            explanation: 'Terletak paling downfield karena proton C8–H terikat pada karbon sp² aromatik cincin imidazol yang diapit dua nitrogen elektronegatif serta dipengaruhi arus cincin (ring current). Integrasinya bernilai 1H (singlet).'
+          },
+          {
+            specType: 'ir',
+            peakId: '3114',
+            instrumentTitle: 'Spektrum FTIR (SDBS No. 1898, KBr Disc)',
+            highlightText: 'Pita Uluran =C–H sp² pada 3114 cm⁻¹ & Bending 759/746 cm⁻¹',
+            explanation: 'Pita tajam di 3114 cm⁻¹ (tepat di atas 3000 cm⁻¹) mengonfirmasi keberadaan ikatan C–H pada karbon sp² tak jenuh, didukung pita tekuk keluar bidang cincin di 759 & 746 cm⁻¹.'
+          }
+        ]
+      },
+      {
+        key: 'N7CH3',
+        num: '3',
+        shortName: 'Metil Imidazol (N7–CH₃)',
+        countLabel: '1 Gugus –NCH₃ (Imidazol)',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        borderClass: 'border-amber-300',
+        dotColor: '#d97706',
+        summary: 'Singlet 3H di ¹H NMR (δ 3,99 ppm), uluran C–H sp³ di FTIR (2955 cm⁻¹), dan pelepasan •CH₃ di MS (m/z 67).',
+        desc: 'Gugus metil yang terikat pada atom nitrogen N-7 cincin imidazol dan bertetangga langsung dengan gugus karbonil C6=O. Lingkungan cincin imidazol yang menarik elektron membuatnya menjadi gugus metil paling downfield.',
+        modalSpectra: [
+          {
+            specType: 'nmr',
+            peakId: '3.99',
+            instrumentTitle: 'Spektrum ¹H NMR (SDBS Eksperimental, CDCl₃)',
+            highlightText: 'Sinyal Singlet 3H pada δ 3,99 ppm (Metil Paling Downfield)',
+            explanation: 'Tiga proton metil yang ekuivalen memberikan sinyal singlet berintegrasi 3H di 3,99 ppm—paling kiri di antara ketiga metil kafein akibat tarikan induktif cincin imidazol dan efek anisotropi C6=O di sebelahnya.'
+          },
+          {
+            specType: 'ir',
+            peakId: '2955',
+            instrumentTitle: 'Spektrum FTIR (SDBS No. 1898, KBr Disc)',
+            highlightText: 'Pita Uluran C–H sp³ Alifatik pada 2955 cm⁻¹',
+            explanation: 'Pita serapan di bawah 3000 cm⁻¹ (2955 cm⁻¹) menunjukkan regangan ikatan C–H jenuh (sp³) dari gugus metil, disertai pita deformasi/bending –CH₃ di 1466–1360 cm⁻¹.'
+          },
+          {
+            specType: 'ms',
+            peakId: '67',
+            instrumentTitle: 'Spektrum Massa / EI-MS (NIST)',
+            highlightText: 'Pelepasan Radikal Metil •CH₃ (−15 Da): m/z 82 → m/z 67 (44%)',
+            explanation: 'Setelah cincin pirimidindion pecah menjadi fragmen N-metilimidazol (m/z 82), pelepasan radikal metil (•CH₃, 15 Da) menghasilkan puncak kation kuat pada m/z 67 (44%).'
+          }
+        ]
+      },
+      {
+        key: 'N1N3CH3',
+        num: '4',
+        shortName: 'Dua Metil Pirimidindion (N3–CH₃ & N1–CH₃)',
+        countLabel: '2 Gugus –NCH₃ (Amida/Imida)',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        borderClass: 'border-emerald-300',
+        dotColor: '#059669',
+        summary: 'Dua singlet masing-masing 3H di ¹H NMR (δ 3,58 & 3,40 ppm) dan uluran C–H sp³ di FTIR (2955 cm⁻¹).',
+        desc: 'Dua gugus metil pada cincin pirimidindion: N3–CH₃ diapit karbonil C2=O dan jembatan C4=C5 (δ 3,58 ppm), sedangkan N1–CH₃ diapit simetris dua karbonil C2=O dan C6=O (δ 3,40 ppm).',
+        modalSpectra: [
+          {
+            specType: 'nmr',
+            peakId: '3.58',
+            instrumentTitle: 'Spektrum ¹H NMR (SDBS Eksperimental, CDCl₃)',
+            highlightText: 'Dua Sinyal Singlet 3H: δ 3,58 ppm (N3–CH₃) & δ 3,40 ppm (N1–CH₃)',
+            explanation: 'Keduanya muncul sebagai singlet tajam masing-masing 3H di wilayah 3,4–3,6 ppm. N1–CH₃ sedikit lebih upfield (3,40 ppm) karena pasangan elektron bebas N-1 terdelokalisasi simetris ke kedua gugus karbonil pengapitnya.'
+          },
+          {
+            specType: 'ir',
+            peakId: '2955',
+            instrumentTitle: 'Spektrum FTIR (SDBS No. 1898, KBr Disc)',
+            highlightText: 'Uluran C–H sp³ (2955 cm⁻¹) & Uluran C–N (1287 & 1241 cm⁻¹)',
+            explanation: 'Berkontribusi pada pita uluran C–H alifatik di 2955 cm⁻¹ serta pita uluran ikatan tunggal C–N amida di 1287 dan 1241 cm⁻¹.'
+          }
+        ]
+      },
+      {
+        key: 'RING',
+        num: '5',
+        shortName: 'Sistem Cincin Terfusi Purin & Ikatan Rangkap (C4=C5, C8=N9)',
+        countLabel: '2 Cincin + 2 Ikatan Rangkap',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        borderClass: 'border-indigo-300',
+        dotColor: '#4f46e5',
+        summary: 'Kromofor UV-Vis (λmax ~274 nm), kerangka FTIR (1600–1487 cm⁻¹), dan Base Peak EI-MS m/z 194 (100%).',
+        desc: 'Kerangka bisiklik hetero-aromatik purin/xantin (gabungan cincin pirimidindion 6-anggota dan imidazol 5-anggota) yang menyumbang 4 dari total 6 DBE dan memberikan stabilitas resonansi tinggi.',
+        modalSpectra: [
+          {
+            specType: 'uv',
+            peakId: '274',
+            instrumentTitle: 'Spektrum UV-Vis (NIST Chemistry WebBook)',
+            highlightText: 'Pita Utama λmax ≈ 274 nm (log ε ~4,18) & ~227–236 nm (π → π*)',
+            explanation: 'Sistem π terkonjugasi penuh di sepanjang cincin purin-karbonil menyerap radiasi UV secara kuat pada ~274 nm dengan log ε > 4.'
+          },
+          {
+            specType: 'ir',
+            peakId: '1551',
+            instrumentTitle: 'Spektrum FTIR (SDBS No. 1898, KBr Disc)',
+            highlightText: 'Uluran Kerangka C=C & C=N Cincin pada 1600, 1551, dan 1487 cm⁻¹',
+            explanation: 'Serangkaian pita sedang-kuat pada 1600–1487 cm⁻¹ berasal dari vibrasi uluran ikatan rangkap C=C dan C=N pada cincin hetero-aromatik purin.'
+          },
+          {
+            specType: 'ms',
+            peakId: '194',
+            instrumentTitle: 'Spektrum Massa / EI-MS (NIST)',
+            highlightText: 'Ion Molekul M⁺• = m/z 194 Sekaligus Base Peak (100%)',
+            explanation: 'Delokalisasi elektron π pada sistem cincin bisiklik purin menstabilkan kation radikal [C₈H₁₀N₄O₂]⁺• sehingga puncak ion molekul m/z 194 bertahan sebagai puncak tertinggi (100%).'
+          }
+        ]
+      }
+    ];
+
+    var MOLECULE_PARTS = {
+      C8H: { badge: 'Proton Imidazol C8–H' },
+      N7CH3: { badge: 'Metil Imidazol N7–CH₃' },
+      N3CH3: { badge: 'Metil Amida N3–CH₃' },
+      N1CH3: { badge: 'Metil Imida N1–CH₃' },
+      N1N3CH3: { badge: 'Dua Metil Pirimidindion (N3–CH₃ & N1–CH₃)' },
+      CO: { badge: 'Dua Karbonil (C2=O & C6=O)' },
+      RING: { badge: 'Cincin Terfusi Purin & Ikatan Rangkap' }
+    };
+
+    var SPECTRUM_INFO = {
+      uv: {
+        source: 'NIST Chemistry WebBook (UV/Visible)',
+        heading: '1. Spektrum UV-Vis Kafein (220–295 nm)',
+        peaks: [
+          {
+            id: '274',
+            label: 'λmax ≈ 274 nm (log ε ~4,18)',
+            part: 'RING',
+            tag: 'Pita Utama (π → π*)',
+            title: 'Serapan Maksimum Utama pada ~273–275 nm',
+            why: 'Terjadi akibat transisi elektronik π → π* pada sistem cincin hetero-aromatik purin yang terkonjugasi penuh dengan dua gugus karbonil (C2=O dan C6=O).',
+            partText: 'Sistem kromofor terkonjugasi cincin purin + karbonil (C4=C5, C8=N9, C2=O, C6=O).'
+          },
+          {
+            id: '232',
+            label: 'Pita Sekunder ~227–236 nm (log ε ~4,15)',
+            part: 'CO',
+            tag: 'Transisi Energi Tinggi',
+            title: 'Pita Serapan Kedua di Wilayah UV Pendek (~227–236 nm)',
+            why: 'Berasal dari transisi elektronik π → π* berenergi lebih tinggi pada sub-kromofor amida/urea O=C–N–C=O dan sistem cincin imidazol.',
+            partText: 'Gugus karbonil amida terkonjugasi C2=O, C6=O, dan ikatan C=N cincin.'
+          }
+        ]
+      },
+      ir: {
+        source: 'SDBS No. 1898 (IR-NIDA-62055 : KBr Disc)',
+        heading: '2. Spektrum FTIR Kafein (4000–400 cm⁻¹)',
+        peaks: [
+          {
+            id: 'no_nh',
+            label: 'Absen >3200 cm⁻¹ (Tidak ada N–H/O–H)',
+            part: 'RING',
+            tag: 'Konfirmasi Negatif Kunci',
+            title: 'Tidak Ada Pita Serapan di Atas 3200 cm⁻¹',
+            why: 'Daerah 3200–3600 cm⁻¹ bersih dari puncak tajam maupun melebar. Membuktikan seluruh atom nitrogen pada N-1, N-3, dan N-7 sudah tersubstitusi penuh oleh gugus metil.',
+            partText: 'Seluruh atom nitrogen tersier (N1–CH₃, N3–CH₃, N7–CH₃, dan =N9–).'
+          },
+          {
+            id: '3114',
+            label: '3114 cm⁻¹ (=C8–H sp²)',
+            part: 'C8H',
+            tag: 'Uluran C–H Aromatik',
+            title: 'Puncak Tajam Sedang pada 3114 cm⁻¹',
+            why: 'Muncul tepat di atas 3000 cm⁻¹, khas untuk vibrasi uluran (stretching) ikatan C–H pada karbon sp² cincin heterosiklik.',
+            partText: 'Ikatan tunggal =C8–H pada cincin imidazol.'
+          },
+          {
+            id: '2955',
+            label: '2955 cm⁻¹ (–CH₃ sp³)',
+            part: 'N7CH3',
+            tag: 'Uluran C–H Alifatik',
+            title: 'Puncak Uluran C–H Alifatik pada 2955 cm⁻¹',
+            why: 'Terletak di bawah 3000 cm⁻¹, menunjukkan vibrasi regangan ikatan C–H jenuh sp³ dari ketiga gugus metil.',
+            partText: 'Tiga gugus metil jenuh (N1–CH₃, N3–CH₃, dan N7–CH₃).'
+          },
+          {
+            id: '1702',
+            label: '1702 & 1662 cm⁻¹ (Doublet C=O)',
+            part: 'CO',
+            tag: 'Puncak Paling Dominan',
+            title: 'Doublet Karbonil Sangat Kuat: 1702 dan 1662 cm⁻¹',
+            why: '1702 cm⁻¹ berasal dari karbonil urea siklik C2=O (diapit dua atom N), sedangkan 1662 cm⁻¹ berasal dari karbonil C6=O yang terkonjugasi dengan ikatan rangkap C4=C5.',
+            partText: 'Dua gugus karbonil tidak ekuivalen: C2=O (1702 cm⁻¹) dan C6=O (1662 cm⁻¹).'
+          },
+          {
+            id: '1551',
+            label: '1600, 1551, 1487 cm⁻¹ (C=C & C=N)',
+            part: 'RING',
+            tag: 'Kerangka Cincin',
+            title: 'Vibrasi Kerangka Cincin Purin (1600–1487 cm⁻¹)',
+            why: 'Vibrasi uluran ikatan rangkap C=C dan C=N di dalam sistem cincin terfusi pirimidin-imidazol, didukung pita C–N pada 1287 & 1241 cm⁻¹.',
+            partText: 'Ikatan rangkap C4=C5, C8=N9, dan ikatan C–N kerangka cincin purin.'
+          },
+          {
+            id: '746',
+            label: '759 & 746 cm⁻¹ (Bending Cincin)',
+            part: 'C8H',
+            tag: 'Daerah Sidik Jari',
+            title: 'Puncak Tajam Daerah Sidik Jari (759 & 746 cm⁻¹)',
+            why: 'Vibrasi tekuk keluar bidang (out-of-plane bending) ikatan =C8–H dan deformasi rangka cincin heterosiklik.',
+            partText: 'Deformasi cincin imidazol-pirimidindion dan ikatan C8–H.'
+          }
+        ]
+      },
+      ms: {
+        source: 'NIST Chemistry WebBook (EI-MS, 70 eV)',
+        heading: '3. Spektrum Massa / EI-MS Kafein (m/z 0–200)',
+        peaks: [
+          {
+            id: '194',
+            label: 'm/z 194 (100% — Base Peak M⁺•)',
+            part: 'RING',
+            tag: 'Ion Molekul & Base Peak',
+            title: 'Puncak Ion Molekul M⁺• = m/z 194 (Intensitas 100%)',
+            why: 'Sesuai massa molekul nominal C₈H₁₀N₄O₂ = 194 Da. Sistem cincin purin aromatik terkonjugasi sangat stabil menahan muatan radikal kation sehingga menjadi base peak.',
+            partText: 'Molekul utuh kafein terionisasi [C₈H₁₀N₄O₂]⁺•.'
+          },
+          {
+            id: '137',
+            label: 'm/z 137 (−57 Da, CH₃NCO)',
+            part: 'N1CH3',
+            tag: 'Pemutusan Retro-Diels-Alder',
+            title: 'Puncak Fragmen m/z 137 (~6%, [M − 57]⁺•)',
+            why: 'Terbentuk melalui reaksi Retro-Diels-Alder (RDA) yang melepaskan molekul netral metil isosianat (CH₃NCO, 57 Da) dari posisi N-1 dan C-2.',
+            partText: 'Pelepasan gugus N1(CH₃)–C2=O sebagai CH₃NCO.'
+          },
+          {
+            id: '109',
+            label: 'm/z 109 (~72% — Fragmen Utama)',
+            part: 'CO',
+            tag: 'Fragmen Terkuat Kedua',
+            title: 'Puncak Fragmen Utama m/z 109 (Intensitas ~72%)',
+            why: 'Berasal dari ion m/z 137 yang melepaskan gas CO (28 Da) dari gugus karbonil C6=O (194 − 57 − 28 = 109).',
+            partText: 'Inti cincin imidazol tersisa setelah kehilangan CH₃NCO dan CO.'
+          },
+          {
+            id: '82',
+            label: 'm/z 82 (~33%, −HCN)',
+            part: 'C8H',
+            tag: 'Pecahan Cincin Imidazol',
+            title: 'Fragmen N-Metilimidazol m/z 82 (Intensitas ~33%)',
+            why: 'Fragmen m/z 109 melepaskan molekul netral HCN (27 Da) dari cincinnya (109 − 27 = 82).',
+            partText: 'Fragmen cincin [C₄H₆N₂]⁺• hasil pelepasan HCN.'
+          },
+          {
+            id: '67',
+            label: 'm/z 67 (~44%) & m/z 55 (~44%)',
+            part: 'N7CH3',
+            tag: 'Fragmentasi Lanjutan Cincin',
+            title: 'Puncak Sekunder Kuat pada m/z 67 (44%) dan m/z 55 (44%)',
+            why: 'Pelepasan radikal •CH₃ (15 Da) dari m/z 82 menghasilkan m/z 67, sedangkan pelepasan HCN (27 Da) dari m/z 82 menghasilkan m/z 55.',
+            partText: 'Pelepasan radikal •CH₃ (m/z 67) dan HCN (m/z 55).'
+          }
+        ]
+      },
+      nmr: {
+        source: 'SDBS Eksperimental (HR200600973NS, Pelarut CDCl₃)',
+        heading: '4. Spektrum ¹H NMR Kafein (9,5 s/d −0,5 ppm)',
+        peaks: [
+          {
+            id: '7.51',
+            label: 'δ 7,51 ppm (1H, singlet — C8–H)',
+            part: 'C8H',
+            tag: '1H • Singlet • Paling Downfield',
+            title: 'Sinyal Singlet 1H pada δ 7,51 ppm (Proton C8–H)',
+            why: 'Muncul paling kiri karena proton terikat pada karbon sp² aromatik cincin imidazol di antara dua nitrogen elektronegatif (N-7 dan N-9) ditambah arus cincin.',
+            partText: 'Proton tunggal C8–H pada cincin imidazol (1 proton).'
+          },
+          {
+            id: '3.99',
+            label: 'δ 3,99 ppm (3H, singlet — N7–CH₃)',
+            part: 'N7CH3',
+            tag: '3H • Singlet • Metil Imidazol',
+            title: 'Sinyal Singlet 3H pada δ 3,99 ppm (Gugus N7–CH₃)',
+            why: 'Metil paling downfield karena N-7 bagian dari cincin imidazol aromatik dan bertetangga langsung dengan gugus karbonil C6=O.',
+            partText: 'Tiga proton pada gugus metil posisi N-7 (N7–CH₃).'
+          },
+          {
+            id: '3.58',
+            label: 'δ 3,58 ppm (3H, singlet — N3–CH₃)',
+            part: 'N3CH3',
+            tag: '3H • Singlet • Metil Amida',
+            title: 'Sinyal Singlet 3H pada δ 3,58 ppm (Gugus N3–CH₃)',
+            why: 'Metil pada N-3 yang diapit karbonil C2=O dan jembatan C4=C5.',
+            partText: 'Tiga proton pada gugus metil posisi N-3 (N3–CH₃).'
+          },
+          {
+            id: '3.40',
+            label: 'δ 3,40 ppm (3H, singlet — N1–CH₃)',
+            part: 'N1CH3',
+            tag: '3H • Singlet • Metil Imida',
+            title: 'Sinyal Singlet 3H pada δ 3,40 ppm (Gugus N1–CH₃)',
+            why: 'Metil pada N-1 yang diapit simetris oleh dua karbonil (C2=O dan C6=O), sehingga paling upfield di antara ketiga metil.',
+            partText: 'Tiga proton pada gugus metil posisi N-1 (N1–CH₃).'
+          }
+        ]
+      }
+    };
+
+    function buildCaffeineStructureSVG(highlightPart, interactive) {
+      highlightPart = highlightPart || 'CO';
+      if (interactive === undefined) interactive = true;
+      var isHi = function (key) {
+        return highlightPart === key || (highlightPart === 'N1N3CH3' && (key === 'N1CH3' || key === 'N3CH3'));
+      };
+      var ringColor = isHi('RING') ? '#4f46e5' : '#1e293b';
+      var ringWidth = isHi('RING') ? '3.5' : '2.4';
+
+      var glow = function (cx, cy, r, color, show) {
+        return show
+          ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + color + '" fill-opacity="0.18" stroke="' + color + '" stroke-width="2" stroke-dasharray="4 3" class="anno-ring-active" />'
+          : '';
+      };
+
+      var clickAttr = function (groupKey) {
+        return interactive ? 'onclick="openGroupModal(\'' + groupKey + '\')" style="cursor:pointer;"' : '';
+      };
+
+      return '<svg viewBox="0 0 540 310" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="2" y="2" width="536" height="306" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>' +
+        glow(448, 155, 34, '#e11d48', isHi('C8H')) +
+        glow(346, 48, 36, '#d97706', isHi('N7CH3')) +
+        glow(205, 272, 36, '#059669', isHi('N3CH3')) +
+        glow(92, 155, 36, '#0284c7', isHi('N1CH3')) +
+        glow(205, 42, 30, '#9333ea', isHi('CO')) +
+        glow(108, 232, 30, '#9333ea', isHi('CO')) +
+        (isHi('RING')
+          ? '<polygon points="150,115 205,83 260,115 260,185 205,217 150,185" fill="#4f46e5" fill-opacity="0.10" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5 3"/>' +
+            '<polygon points="260,115 326,94 367,150 326,206 260,185" fill="#4f46e5" fill-opacity="0.10" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="5 3"/>'
+          : '') +
+        '<g ' + clickAttr('RING') + '>' +
+        '<line x1="162" y1="108" x2="205" y2="83" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="205" y1="83" x2="260" y2="115" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="260" y1="115" x2="260" y2="185" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="251" y1="122" x2="251" y2="178" stroke="' + (isHi('RING') ? '#4f46e5' : '#475569') + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<line x1="260" y1="185" x2="217" y2="210" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="193" y1="210" x2="150" y2="185" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="150" y1="185" x2="150" y2="128" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="260" y1="115" x2="314" y2="98" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="335" y1="106" x2="367" y2="150" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="367" y1="150" x2="335" y2="194" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '<line x1="356" y1="150" x2="328" y2="188" stroke="' + (isHi('RING') ? '#4f46e5' : '#475569') + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<line x1="313" y1="202" x2="260" y2="185" stroke="' + ringColor + '" stroke-width="' + ringWidth + '" stroke-linecap="round"/>' +
+        '</g>' +
+        '<g ' + clickAttr('CO') + '>' +
+        '<line x1="201" y1="83" x2="201" y2="52" stroke="' + (isHi('CO') ? '#9333ea' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<line x1="209" y1="83" x2="209" y2="52" stroke="' + (isHi('CO') ? '#9333ea' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<text x="205" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="16" fill="' + (isHi('CO') ? '#7e22ce' : '#dc2626') + '">O</text>' +
+        '<text x="233" y="42" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#7e22ce">(C6=O)</text>' +
+        '</g>' +
+        '<g ' + clickAttr('CO') + '>' +
+        '<line x1="152" y1="181" x2="122" y2="199" stroke="' + (isHi('CO') ? '#9333ea' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<line x1="156" y1="188" x2="126" y2="206" stroke="' + (isHi('CO') ? '#9333ea' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<text x="112" y="214" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="16" fill="' + (isHi('CO') ? '#7e22ce' : '#dc2626') + '">O</text>' +
+        '<text x="82" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#7e22ce">(C2=O)</text>' +
+        '</g>' +
+        '<g ' + clickAttr('N1N3CH3') + '>' +
+        '<line x1="138" y1="115" x2="104" y2="115" stroke="' + (isHi('N1CH3') ? '#0284c7' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<text x="74" y="120" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="' + (isHi('N1CH3') ? '#0369a1' : '#0f172a') + '">H<tspan dy="3" font-size="11">3</tspan><tspan dy="-3">C</tspan></text>' +
+        '<rect x="35" y="132" width="84" height="20" rx="6" fill="' + (isHi('N1CH3') ? '#0284c7' : '#e0f2fe') + '" />' +
+        '<text x="77" y="145" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="' + (isHi('N1CH3') ? '#ffffff' : '#0369a1') + '">3,40 ppm (3H)</text>' +
+        '</g>' +
+        '<g ' + clickAttr('N1N3CH3') + '>' +
+        '<line x1="205" y1="229" x2="205" y2="255" stroke="' + (isHi('N3CH3') ? '#059669' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<text x="205" y="272" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="' + (isHi('N3CH3') ? '#047857' : '#0f172a') + '">CH<tspan dy="3" font-size="11">3</tspan></text>' +
+        '<rect x="163" y="280" width="84" height="20" rx="6" fill="' + (isHi('N3CH3') ? '#059669' : '#d1fae5') + '" />' +
+        '<text x="205" y="293" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="' + (isHi('N3CH3') ? '#ffffff' : '#047857') + '">3,58 ppm (3H)</text>' +
+        '</g>' +
+        '<g ' + clickAttr('N7CH3') + '>' +
+        '<line x1="331" y1="81" x2="342" y2="54" stroke="' + (isHi('N7CH3') ? '#d97706' : '#1e293b') + '" stroke-width="2.5"/>' +
+        '<text x="352" y="45" text-anchor="start" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="' + (isHi('N7CH3') ? '#b45309' : '#0f172a') + '">CH<tspan dy="3" font-size="11">3</tspan></text>' +
+        '<rect x="385" y="29" width="86" height="20" rx="6" fill="' + (isHi('N7CH3') ? '#d97706' : '#fef3c7') + '" />' +
+        '<text x="428" y="42" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="' + (isHi('N7CH3') ? '#ffffff' : '#b45309') + '">3,99 ppm (3H)</text>' +
+        '</g>' +
+        '<g ' + clickAttr('C8H') + '>' +
+        '<line x1="367" y1="150" x2="404" y2="150" stroke="' + (isHi('C8H') ? '#e11d48' : '#1e293b') + '" stroke-width="2.6"/>' +
+        '<text x="418" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="17" fill="' + (isHi('C8H') ? '#e11d48' : '#be123c') + '">H</text>' +
+        '<rect x="434" y="139" width="90" height="22" rx="6" fill="' + (isHi('C8H') ? '#e11d48' : '#ffe4e6') + '" />' +
+        '<text x="479" y="153" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="' + (isHi('C8H') ? '#ffffff' : '#be123c') + '">7,51 ppm (1H)</text>' +
+        '</g>' +
+        '<text x="150" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="#2563eb">N</text>' +
+        '<text x="135" y="103" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#64748b">1</text>' +
+        '<text x="205" y="223" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="#2563eb">N</text>' +
+        '<text x="188" y="229" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#64748b">3</text>' +
+        '<text x="326" y="100" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="#2563eb">N</text>' +
+        '<text x="313" y="84" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#64748b">7</text>' +
+        '<text x="326" y="212" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="15" fill="#2563eb">N</text>' +
+        '<text x="337" y="217" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#64748b">9</text>' +
+        '<text x="160" y="182" font-family="JetBrains Mono, monospace" font-size="9" fill="#94a3b8">C2</text>' +
+        '<text x="255" y="198" font-family="JetBrains Mono, monospace" font-size="9" fill="#94a3b8">C4</text>' +
+        '<text x="255" y="108" font-family="JetBrains Mono, monospace" font-size="9" fill="#94a3b8">C5</text>' +
+        '<text x="213" y="96" font-family="JetBrains Mono, monospace" font-size="9" fill="#94a3b8">C6</text>' +
+        '<text x="352" y="145" font-family="JetBrains Mono, monospace" font-size="9" fill="#94a3b8">C8</text>' +
+        '</svg>';
+    }
+
+    function buildUVSpectrumSVG(interactive, overridePeakId) {
+      var activeId = overridePeakId || selectedPeak.uv;
+      var mapX = function (nm) { return 65 + ((nm - 220) / 75) * 600; };
+      var mapY = function (eps) { return 285 - ((eps - 2.7) / 1.6) * 250; };
+      var pts = [[220,3.88],[223,4.08],[227.5,4.21],[230,4.09],[235,4.20],[239,4.09],[242.5,4.12],[245,4.07],[247,4.09],[250,4.05],[253,4.08],[257,4.02],[260,4.08],[264,4.11],[269,4.16],[274,4.18],[278,4.14],[284,4.03],[287,3.81],[290,3.63],[292.5,3.12],[295,2.70]];
+      var pathD = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + ' ' + mapX(p[0]).toFixed(1) + ' ' + mapY(p[1]).toFixed(1); }).join(' ');
+      var c274 = { x: mapX(274), y: mapY(4.18) };
+      var c232 = { x: mapX(231.5), y: mapY(4.15) };
+
+      return '<svg viewBox="0 0 700 335" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><marker id="uvArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/></marker></defs>' +
+        '<rect x="65" y="35" width="600" height="250" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>' +
+        [220,230,240,250,260,270,280,290].map(function (nm) {
+          return '<line x1="' + mapX(nm) + '" y1="35" x2="' + mapX(nm) + '" y2="285" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="' + mapX(nm) + '" y1="285" x2="' + mapX(nm) + '" y2="291" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="' + mapX(nm) + '" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + nm + '</text>';
+        }).join('') +
+        [2.8,3.2,3.6,4.0].map(function (val) {
+          return '<line x1="65" y1="' + mapY(val) + '" x2="665" y2="' + mapY(val) + '" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="59" y1="' + mapY(val) + '" x2="65" y2="' + mapY(val) + '" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="53" y="' + (mapY(val) + 4) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + val.toFixed(1) + '</text>';
+        }).join('') +
+        '<text x="365" y="326" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Panjang Gelombang / Wavelength (nm)</text>' +
+        '<text x="18" y="160" text-anchor="middle" transform="rotate(-90, 18, 160)" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Logarithm epsilon (log ε)</text>' +
+        '<text x="365" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#1e293b">CAFFEINE — UV/VIS SPECTRUM (NIST)</text>' +
+        '<path d="' + pathD + '" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round"/>' +
+        (showAnnotations
+          ? '<g ' + (interactive ? 'onclick="focusPeak(\'uv\',\'274\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + c274.x + '" cy="' + c274.y + '" r="24" fill="#e11d48" fill-opacity="' + (activeId === '274' ? '0.18' : '0.07') + '" stroke="#e11d48" stroke-width="' + (activeId === '274' ? '3' : '2') + '" stroke-dasharray="5 3" class="' + (activeId === '274' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="545" y1="125" x2="' + (c274.x + 16) + '" y2="' + (c274.y + 18) + '" stroke="#e11d48" stroke-width="2" marker-end="url(#uvArrow)"/>' +
+            '<rect x="445" y="126" width="205" height="44" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>' +
+            '<text x="547" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#be123c">λmax ≈ 274 nm (log ε ~4,18)</text>' +
+            '<text x="547" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#881337">Transisi π → π* Cincin Purin</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'uv\',\'232\')" style="cursor:pointer;"' : '') + '>' +
+            '<ellipse cx="' + c232.x + '" cy="' + c232.y + '" rx="44" ry="22" fill="#9333ea" fill-opacity="' + (activeId === '232' ? '0.16' : '0.06') + '" stroke="#9333ea" stroke-width="' + (activeId === '232' ? '3' : '2') + '" stroke-dasharray="5 3" class="' + (activeId === '232' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="175" y1="125" x2="' + c232.x + '" y2="' + (c232.y + 23) + '" stroke="#9333ea" stroke-width="2" marker-end="url(#uvArrow)"/>' +
+            '<rect x="85" y="126" width="195" height="44" rx="8" fill="#faf5ff" stroke="#9333ea" stroke-width="1.6"/>' +
+            '<text x="182" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="11" fill="#7e22ce">Pita ~227–236 nm (log ε ~4,15)</text>' +
+            '<text x="182" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#581c87">Kromofor O=C–N–C=O</text></g>'
+          : '') +
+        '</svg>';
+    }
+
+    function buildIRSpectrumSVG(interactive, overridePeakId) {
+      var activeId = overridePeakId || selectedPeak.ir;
+      var mapX = function (wn) { return 60 + ((4000 - wn) / 3600) * 610; };
+      var mapY = function (tr) { return 285 - (tr / 100) * 250; };
+      var pts = [[4000,93],[3800,93],[3600,89],[3400,91],[3200,90],[3145,90],[3114,77],[3085,90],[2990,90],[2955,79],[2915,90],[2500,93],[2000,92],[1800,90],[1735,84],[1702,5],[1682,46],[1662,7],[1625,82],[1600,68],[1580,84],[1551,43],[1520,83],[1487,45],[1466,57],[1431,58],[1405,74],[1380,82],[1360,64],[1327,84],[1287,68],[1260,86],[1241,51],[1213,79],[1190,79],[1150,91],[1070,90],[1026,72],[995,91],[974,74],[940,92],[861,84],[800,91],[759,62],[746,28],[720,90],[610,66],[585,91],[482,58],[450,86],[400,82]];
+      var pathD = pts.map(function (p, i) { return (i === 0 ? 'M' : 'L') + ' ' + mapX(p[0]).toFixed(1) + ' ' + mapY(p[1]).toFixed(1); }).join(' ');
+      var p3114 = { x: mapX(3114), y: mapY(77) };
+      var p2955 = { x: mapX(2955), y: mapY(79) };
+      var p1682 = { x: mapX(1682), y: mapY(18) };
+      var p1551 = { x: mapX(1551), y: mapY(48) };
+      var p746 = { x: mapX(746), y: mapY(34) };
+
+      return '<svg viewBox="0 0 700 340" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><marker id="irArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/></marker></defs>' +
+        '<rect x="60" y="35" width="610" height="250" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>' +
+        [4000,3500,3000,2500,2000,1500,1000,500].map(function (wn) {
+          return '<line x1="' + mapX(wn) + '" y1="35" x2="' + mapX(wn) + '" y2="285" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="' + mapX(wn) + '" y1="285" x2="' + mapX(wn) + '" y2="291" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="' + mapX(wn) + '" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + wn + '</text>';
+        }).join('') +
+        [0,50,100].map(function (tr) {
+          return '<line x1="60" y1="' + mapY(tr) + '" x2="670" y2="' + mapY(tr) + '" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="54" y1="' + mapY(tr) + '" x2="60" y2="' + mapY(tr) + '" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="48" y="' + (mapY(tr) + 4) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + tr + '</text>';
+        }).join('') +
+        '<text x="365" y="328" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Bilangan Gelombang / Wavenumber (cm⁻¹)</text>' +
+        '<text x="16" y="160" text-anchor="middle" transform="rotate(-90, 16, 160)" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Transmittance (%)</text>' +
+        '<text x="365" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#1e293b">CAFFEINE — FTIR SPECTRUM (SDBS No. 1898, KBr Disc)</text>' +
+        '<path d="' + pathD + '" fill="none" stroke="#0f172a" stroke-width="1.9" stroke-linejoin="round"/>' +
+        (showAnnotations
+          ? '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'no_nh\')" style="cursor:pointer;"' : '') + '>' +
+            '<rect x="68" y="42" width="122" height="44" rx="8" fill="#ecfdf5" fill-opacity="0.92" stroke="#10b981" stroke-width="' + (activeId === 'no_nh' ? '2.5' : '1.5') + '" stroke-dasharray="4 3"/>' +
+            '<text x="129" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="10" fill="#047857">Absen O–H / N–H</text>' +
+            '<text x="129" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#065f46">(&gt;3200 cm⁻¹ bersih)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'3114\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p3114.x + '" cy="' + p3114.y + '" r="14" fill="#e11d48" fill-opacity="' + (activeId === '3114' ? '0.22' : '0.08') + '" stroke="#e11d48" stroke-width="' + (activeId === '3114' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '3114' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="158" y1="128" x2="' + (p3114.x - 10) + '" y2="' + (p3114.y + 8) + '" stroke="#e11d48" stroke-width="1.8" marker-end="url(#irArrow)"/>' +
+            '<rect x="72" y="114" width="90" height="32" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.3"/>' +
+            '<text x="117" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#be123c">3114 cm⁻¹</text>' +
+            '<text x="117" y="140" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#881337">=C8–H (sp²)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'2955\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p2955.x + '" cy="' + p2955.y + '" r="14" fill="#d97706" fill-opacity="' + (activeId === '2955' ? '0.22' : '0.08') + '" stroke="#d97706" stroke-width="' + (activeId === '2955' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '2955' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="255" y1="138" x2="' + (p2955.x + 6) + '" y2="' + (p2955.y + 13) + '" stroke="#d97706" stroke-width="1.8" marker-end="url(#irArrow)"/>' +
+            '<rect x="215" y="140" width="92" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.3"/>' +
+            '<text x="261" y="154" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#b45309">2955 cm⁻¹</text>' +
+            '<text x="261" y="166" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#78350f">–CH₃ (sp³)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'1702\')" style="cursor:pointer;"' : '') + '>' +
+            '<ellipse cx="' + p1682.x + '" cy="245" rx="18" ry="34" fill="#e11d48" fill-opacity="' + (activeId === '1702' ? '0.20' : '0.08') + '" stroke="#e11d48" stroke-width="' + (activeId === '1702' ? '3' : '2') + '" stroke-dasharray="5 3" class="' + (activeId === '1702' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="365" y1="215" x2="' + (p1682.x - 19) + '" y2="238" stroke="#e11d48" stroke-width="2" marker-end="url(#irArrow)"/>' +
+            '<rect x="242" y="192" width="144" height="42" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>' +
+            '<text x="314" y="209" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10.5" fill="#be123c">1702 &amp; 1662 cm⁻¹</text>' +
+            '<text x="314" y="224" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#881337">2 × C=O Amida/Urea</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'1551\')" style="cursor:pointer;"' : '') + '>' +
+            '<ellipse cx="' + (p1551.x + 5) + '" cy="165" rx="22" ry="30" fill="#4f46e5" fill-opacity="' + (activeId === '1551' ? '0.18' : '0.07') + '" stroke="#4f46e5" stroke-width="' + (activeId === '1551' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '1551' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="530" y1="115" x2="' + (p1551.x + 24) + '" y2="145" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#irArrow)"/>' +
+            '<rect x="498" y="76" width="142" height="38" rx="7" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>' +
+            '<text x="569" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#3730a3">1600–1487 cm⁻¹</text>' +
+            '<text x="569" y="105" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#312e81">C=C &amp; C=N Cincin Purin</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ir\',\'746\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p746.x + '" cy="' + p746.y + '" r="16" fill="#0284c7" fill-opacity="' + (activeId === '746' ? '0.20' : '0.07') + '" stroke="#0284c7" stroke-width="' + (activeId === '746' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '746' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="565" y1="226" x2="' + (p746.x - 16) + '" y2="' + (p746.y + 4) + '" stroke="#0284c7" stroke-width="1.8" marker-end="url(#irArrow)"/>' +
+            '<rect x="495" y="232" width="118" height="34" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>' +
+            '<text x="554" y="246" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#0369a1">759 &amp; 746 cm⁻¹</text>' +
+            '<text x="554" y="259" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#0c4a6e">Bending =C–H Cincin</text></g>'
+          : '') +
+        '</svg>';
+    }
+
+    function buildMSSpectrumSVG(interactive, overridePeakId) {
+      var activeId = overridePeakId || selectedPeak.ms;
+      var mapX = function (mz) { return 65 + (mz / 200) * 600; };
+      var mapY = function (rel) { return 285 - (rel / 100) * 245; };
+      var sticks = [[15,3.8],[28,3.6],[40,6.2],[41,6.0],[42,14.0],[53,5.2],[54,6.6],[55,44.0],[56,7.8],[66,6.0],[67,44.0],[68,5.2],[70,3.8],[81,8.2],[82,33.0],[83,3.6],[94,4.5],[108,4.0],[109,72.0],[110,9.2],[136,5.8],[137,6.2],[138,2.8],[165,7.8],[193,13.5],[194,100.0],[195,11.0]];
+      var p194 = { x: mapX(194), y: mapY(100) };
+      var p137 = { x: mapX(137), y: mapY(6.2) };
+      var p109 = { x: mapX(109), y: mapY(72) };
+      var p82 = { x: mapX(82), y: mapY(33) };
+      var p67 = { x: mapX(67), y: mapY(44) };
+
+      return '<svg viewBox="0 0 700 340" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><marker id="msArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/></marker></defs>' +
+        '<rect x="65" y="35" width="600" height="250" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>' +
+        [0,20,40,60,80,100,120,140,160,180,200].map(function (mz) {
+          return '<line x1="' + mapX(mz) + '" y1="35" x2="' + mapX(mz) + '" y2="285" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="' + mapX(mz) + '" y1="285" x2="' + mapX(mz) + '" y2="291" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="' + mapX(mz) + '" y="306" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + mz + '</text>';
+        }).join('') +
+        [0,20,40,60,80,100].map(function (rel) {
+          return '<line x1="65" y1="' + mapY(rel) + '" x2="665" y2="' + mapY(rel) + '" stroke="#f1f5f9" stroke-width="1"/>' +
+            '<line x1="59" y1="' + mapY(rel) + '" x2="65" y2="' + mapY(rel) + '" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="53" y="' + (mapY(rel) + 4) + '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + rel + '</text>';
+        }).join('') +
+        '<text x="365" y="328" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Rasio Massa terhadap Muatan (m/z)</text>' +
+        '<text x="18" y="160" text-anchor="middle" transform="rotate(-90, 18, 160)" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Intensitas Relatif (%)</text>' +
+        '<text x="365" y="22" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#1e293b">CAFFEINE — MASS SPECTRUM / EI-MS (NIST)</text>' +
+        sticks.map(function (s) {
+          var mz = s[0], rel = s[1];
+          var hi = [194,137,109,82,67,55].indexOf(mz) !== -1;
+          var bold = [194,109,82,67,55].indexOf(mz) !== -1;
+          return '<line x1="' + mapX(mz) + '" y1="285" x2="' + mapX(mz) + '" y2="' + mapY(rel) + '" stroke="' + (hi ? '#dc2626' : '#64748b') + '" stroke-width="' + (bold ? '2.4' : '1.6') + '"/>';
+        }).join('') +
+        (showAnnotations
+          ? '<g ' + (interactive ? 'onclick="focusPeak(\'ms\',\'194\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p194.x + '" cy="' + (p194.y + 8) + '" r="18" fill="#e11d48" fill-opacity="' + (activeId === '194' ? '0.22' : '0.08') + '" stroke="#e11d48" stroke-width="' + (activeId === '194' ? '3' : '2') + '" stroke-dasharray="4 2" class="' + (activeId === '194' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="572" y1="68" x2="' + (p194.x - 16) + '" y2="' + (p194.y + 12) + '" stroke="#e11d48" stroke-width="2" marker-end="url(#msArrow)"/>' +
+            '<rect x="448" y="46" width="132" height="42" rx="8" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/>' +
+            '<text x="514" y="63" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="11" fill="#be123c">m/z 194 (100%)</text>' +
+            '<text x="514" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#881337">Ion Molekul M⁺•</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ms\',\'137\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p137.x + '" cy="' + p137.y + '" r="14" fill="#d97706" fill-opacity="' + (activeId === '137' ? '0.22' : '0.08') + '" stroke="#d97706" stroke-width="' + (activeId === '137' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '137' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="528" y1="215" x2="' + (p137.x + 10) + '" y2="' + (p137.y - 10) + '" stroke="#d97706" stroke-width="1.8" marker-end="url(#msArrow)"/>' +
+            '<rect x="480" y="176" width="128" height="36" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>' +
+            '<text x="544" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#b45309">m/z 137 (~6%)</text>' +
+            '<text x="544" y="204" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#78350f">−CH₃NCO (57 Da)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ms\',\'109\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p109.x + '" cy="' + (p109.y + 6) + '" r="17" fill="#059669" fill-opacity="' + (activeId === '109' ? '0.22' : '0.08') + '" stroke="#059669" stroke-width="' + (activeId === '109' ? '3' : '2') + '" stroke-dasharray="4 2" class="' + (activeId === '109' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="340" y1="88" x2="' + (p109.x - 16) + '" y2="' + (p109.y + 8) + '" stroke="#059669" stroke-width="2" marker-end="url(#msArrow)"/>' +
+            '<rect x="210" y="64" width="136" height="42" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>' +
+            '<text x="278" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="11" fill="#047857">m/z 109 (~72%)</text>' +
+            '<text x="278" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="9.5" fill="#065f46">−CH₃NCO −CO (28)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ms\',\'82\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p82.x + '" cy="' + (p82.y + 4) + '" r="14" fill="#4f46e5" fill-opacity="' + (activeId === '82' ? '0.22' : '0.08') + '" stroke="#4f46e5" stroke-width="' + (activeId === '82' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '82' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="312" y1="154" x2="' + (p82.x + 12) + '" y2="' + (p82.y - 6) + '" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#msArrow)"/>' +
+            '<rect x="285" y="122" width="102" height="32" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.3"/>' +
+            '<text x="336" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#3730a3">m/z 82 (33%)</text>' +
+            '<text x="336" y="148" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#312e81">−HCN (27 Da)</text></g>' +
+            '<g ' + (interactive ? 'onclick="focusPeak(\'ms\',\'67\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + p67.x + '" cy="' + (p67.y + 4) + '" r="15" fill="#0284c7" fill-opacity="' + (activeId === '67' ? '0.22' : '0.08') + '" stroke="#0284c7" stroke-width="' + (activeId === '67' ? '2.8' : '1.8') + '" stroke-dasharray="4 2" class="' + (activeId === '67' ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="175" y1="154" x2="' + (p67.x - 14) + '" y2="' + (p67.y - 4) + '" stroke="#0284c7" stroke-width="1.8" marker-end="url(#msArrow)"/>' +
+            '<rect x="78" y="122" width="114" height="34" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>' +
+            '<text x="135" y="136" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#0369a1">m/z 67 &amp; 55</text>' +
+            '<text x="135" y="149" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#0c4a6e">−•CH₃ / −HCN</text></g>'
+          : '') +
+        '</svg>';
+    }
+
+    function buildNMRSpectrumSVG(interactive, overridePeakId) {
+      var activeId = overridePeakId || selectedPeak.nmr;
+      var mapX = function (ppm) { return 60 + ((9.5 - ppm) / 10.0) * 610; };
+      var baseY = 278;
+      var peaks = [
+        { id: '7.51', ppm: 7.51, h: 58, intg: '1H', name: 'C8–H', color: '#e11d48', bg: '#fff1f2', boxX: 90, boxY: 112 },
+        { id: '3.99', ppm: 3.99, h: 168, intg: '3H', name: 'N7–CH₃', color: '#d97706', bg: '#fffbeb', boxX: 255, boxY: 66 },
+        { id: '3.58', ppm: 3.58, h: 215, intg: '3H', name: 'N3–CH₃', color: '#059669', bg: '#ecfdf5', boxX: 468, boxY: 50 },
+        { id: '3.40', ppm: 3.40, h: 210, intg: '3H', name: 'N1–CH₃', color: '#0284c7', bg: '#f0f9ff', boxX: 505, boxY: 116 }
+      ];
+
+      return '<svg viewBox="0 0 700 340" class="w-full h-auto select-none" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs><marker id="nmrArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/></marker></defs>' +
+        '<rect x="60" y="32" width="610" height="256" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>' +
+        [9,8,7,6,5,4,3,2,1,0].map(function (ppm) {
+          return '<line x1="' + mapX(ppm) + '" y1="32" x2="' + mapX(ppm) + '" y2="288" stroke="#f8fafc" stroke-width="1"/>' +
+            '<line x1="' + mapX(ppm) + '" y1="288" x2="' + mapX(ppm) + '" y2="294" stroke="#334155" stroke-width="1.3"/>' +
+            '<text x="' + mapX(ppm) + '" y="309" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#334155">' + ppm + '</text>';
+        }).join('') +
+        '<text x="365" y="330" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" fill="#0f172a">Pergeseran Kimia / Chemical Shift δ (ppm)</text>' +
+        '<text x="365" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="12" fill="#1e293b">CAFFEINE — ¹H NMR SPECTRUM (SDBS Eksperimental, Pelarut CDCl₃)</text>' +
+        '<text x="72" y="272" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94a3b8">Downfield (Kiri)</text>' +
+        '<text x="658" y="272" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#94a3b8">Upfield (Kanan) • TMS = 0</text>' +
+        '<line x1="60" y1="' + baseY + '" x2="670" y2="' + baseY + '" stroke="#0f172a" stroke-width="1.4"/>' +
+        '<line x1="' + mapX(7.26) + '" y1="' + baseY + '" x2="' + mapX(7.26) + '" y2="' + (baseY - 7) + '" stroke="#94a3b8" stroke-width="1.1"/>' +
+        peaks.map(function (pk) {
+          var x = mapX(pk.ppm);
+          var topY = baseY - pk.h;
+          return '<path d="M ' + (x - 4) + ' ' + baseY + ' Q ' + (x - 1) + ' ' + baseY + ' ' + x + ' ' + topY + ' Q ' + (x + 1) + ' ' + baseY + ' ' + (x + 4) + ' ' + baseY + '" fill="none" stroke="#0f172a" stroke-width="2"/>';
+        }).join('') +
+        (showAnnotations ? peaks.map(function (pk) {
+          var x = mapX(pk.ppm);
+          var tipY = baseY - pk.h;
+          var isAct = activeId === pk.id;
+          var arrowStartX = pk.boxX < x ? pk.boxX + 128 : pk.boxX;
+          var arrowStartY = pk.boxY + 20;
+          return '<g ' + (interactive ? 'onclick="focusPeak(\'nmr\',\'' + pk.id + '\')" style="cursor:pointer;"' : '') + '>' +
+            '<circle cx="' + x + '" cy="' + (tipY + 4) + '" r="15" fill="' + pk.color + '" fill-opacity="' + (isAct ? '0.24' : '0.09') + '" stroke="' + pk.color + '" stroke-width="' + (isAct ? '3' : '2') + '" stroke-dasharray="4 2" class="' + (isAct ? 'anno-ring-active' : '') + '"/>' +
+            '<line x1="' + arrowStartX + '" y1="' + arrowStartY + '" x2="' + (pk.boxX < x ? x - 14 : x + 14) + '" y2="' + (tipY + 4) + '" stroke="' + pk.color + '" stroke-width="1.9" marker-end="url(#nmrArrow)"/>' +
+            '<rect x="' + pk.boxX + '" y="' + pk.boxY + '" width="132" height="40" rx="8" fill="' + pk.bg + '" stroke="' + pk.color + '" stroke-width="' + (isAct ? '2' : '1.4') + '"/>' +
+            '<text x="' + (pk.boxX + 66) + '" y="' + (pk.boxY + 16) + '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="10.5" fill="' + pk.color + '">' + pk.ppm.toFixed(2) + ' ppm (' + pk.intg + ', s)</text>' +
+            '<text x="' + (pk.boxX + 66) + '" y="' + (pk.boxY + 31) + '" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="9.5" fill="#1e293b">Gugus ' + pk.name + '</text></g>';
+        }).join('') : '') +
+        '</svg>';
+    }
+
+    function renderSpectrumByType(specType, interactive, overridePeakId) {
+      if (specType === 'uv') return buildUVSpectrumSVG(interactive, overridePeakId);
+      if (specType === 'ir') return buildIRSpectrumSVG(interactive, overridePeakId);
+      if (specType === 'ms') return buildMSSpectrumSVG(interactive, overridePeakId);
+      if (specType === 'nmr') return buildNMRSpectrumSVG(interactive, overridePeakId);
+      return '';
+    }
+
+    function openGroupModal(groupKey) {
+      activePart = groupKey;
+      renderEduOverview();
+      var grp = FUNCTIONAL_GROUPS.find(function (g) { return g.key === groupKey; }) || FUNCTIONAL_GROUPS[0];
+      document.getElementById('modal-group-number').textContent = 'Gugus ' + grp.num + ' / ' + FUNCTIONAL_GROUPS.length;
+      var badgeEl = document.getElementById('modal-group-badge');
+      badgeEl.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold ' + grp.badgeClass;
+      badgeEl.textContent = grp.countLabel;
+      document.getElementById('modal-group-title').textContent = grp.shortName;
+      document.getElementById('modal-group-desc').textContent = grp.desc;
+
+      document.getElementById('modal-spectra-body').innerHTML = grp.modalSpectra.map(function (item, idx) {
+        return '<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2">' +
+          '<span class="w-6 h-6 rounded-lg bg-rose-600 text-white font-mono text-xs font-bold flex items-center justify-center">' + (idx + 1) + '</span>' +
+          '<h4 class="text-sm font-extrabold text-slate-900">' + item.instrumentTitle + '</h4>' +
+          '</div>' +
+          '<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-100 text-rose-800 border border-rose-200">' + item.highlightText + '</span>' +
+          '</div>' +
+          '<div class="bg-white rounded-xl border border-slate-200 p-2">' + renderSpectrumByType(item.specType, false, item.peakId) + '</div>' +
+          '<p class="text-xs text-slate-700 leading-relaxed bg-white rounded-xl p-3 border border-slate-200/80"><strong class="text-slate-900">Analisis Puncak:</strong> ' + item.explanation + '</p>' +
+          '</div>';
+      }).join('');
+
+      var tabLabels = { uv: 'Buka Tab 1: UV-Vis', ir: 'Buka Tab 2: FTIR', ms: 'Buka Tab 3: EI-MS', nmr: 'Buka Tab 4: ¹H NMR' };
+      document.getElementById('modal-jump-buttons').innerHTML = grp.modalSpectra.map(function (item) {
+        return '<button onclick="closeGroupModal(); selectedPeak[\'' + item.specType + '\']=\'' + item.peakId + '\'; switchEduTab(\'' + item.specType + '\');" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer">' + tabLabels[item.specType] + ' ↗</button>';
+      }).join('');
+
+      var modal = document.getElementById('group-spectra-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGroupModal() {
+      var modal = document.getElementById('group-spectra-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function switchEduTab(tab) {
+      activeEduTab = tab;
+      document.querySelectorAll('.edu-tab-btn').forEach(function (btn) {
+        var t = btn.getAttribute('data-edu-tab');
+        if (t === tab) {
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-slate-900 text-white shadow-sm';
+        } else if (t === 'all') {
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200';
+        } else {
+          btn.className = 'edu-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer text-slate-600 hover:bg-white hover:text-slate-900';
+        }
+      });
+
+      document.getElementById('edu-tab-overview').classList.add('hidden');
+      document.getElementById('edu-tab-workspace').classList.add('hidden');
+      document.getElementById('edu-tab-all').classList.add('hidden');
+
+      if (tab === 'overview') {
+        document.getElementById('edu-tab-overview').classList.remove('hidden');
+        renderEduOverview();
+      } else if (tab === 'all') {
+        document.getElementById('edu-tab-all').classList.remove('hidden');
+        renderEduAllView();
+      } else {
+        document.getElementById('edu-tab-workspace').classList.remove('hidden');
+        renderEduWorkspace(tab);
+      }
+    }
+
+    function toggleEduAnnotations() {
+      showAnnotations = !showAnnotations;
+      var btn = document.getElementById('toggleAnnoBtn');
+      var txt = document.getElementById('annoBtnText');
+      var dot = document.getElementById('annoDot');
+      if (showAnnotations) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm cursor-pointer';
+        txt.textContent = 'Anotasi: AKTIF';
+        dot.classList.remove('hidden');
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-white hover:bg-slate-800 transition shadow-sm cursor-pointer';
+        txt.textContent = 'Anotasi: TERSEMBUNYI';
+        dot.classList.add('hidden');
+      }
+      if (activeEduTab === 'all') renderEduAllView();
+      else if (['uv', 'ir', 'ms', 'nmr'].indexOf(activeEduTab) !== -1) renderEduWorkspace(activeEduTab);
+    }
+
+    function renderEduOverview() {
+      document.getElementById('main-structure-container').innerHTML = buildCaffeineStructureSVG(activePart, true);
+      document.getElementById('functional-group-list').innerHTML = FUNCTIONAL_GROUPS.map(function (grp) {
+        var isSel = grp.key === activePart;
+        return '<button onclick="openGroupModal(\'' + grp.key + '\')" class="w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-start gap-3 group ' +
+          (isSel ? ('bg-slate-50 ' + grp.borderClass + ' border-2 shadow-sm') : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300') + '">' +
+          '<span class="w-6 h-6 rounded-lg text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5" style="background-color:' + grp.dotColor + ';">' + grp.num + '</span>' +
+          '<div class="flex-1 min-w-0">' +
+          '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+          '<span class="text-xs font-bold text-slate-900 group-hover:text-rose-700 transition">' + grp.shortName + '</span>' +
+          '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ' + grp.badgeClass + '">' + grp.countLabel + '</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500 mt-1 leading-snug">' + grp.summary + '</p>' +
+          '</div>' +
+          '<span class="text-xs font-bold text-slate-400 group-hover:text-rose-600 self-center shrink-0">Spektra ↗</span>' +
+          '</button>';
+      }).join('');
+    }
+
+    function focusPeak(specType, peakId) {
+      selectedPeak[specType] = peakId;
+      renderEduWorkspace(specType);
+    }
+
+    function renderEduWorkspace(specType) {
+      var data = SPECTRUM_INFO[specType];
+      document.getElementById('spec-source-badge').textContent = 'Sumber: ' + data.source;
+      document.getElementById('spec-heading').textContent = data.heading;
+      document.getElementById('active-spectrum-svg').innerHTML = renderSpectrumByType(specType, true);
+
+      var msBox = document.getElementById('ms-pathway-box');
+      if (specType === 'ms') msBox.classList.remove('hidden');
+      else msBox.classList.add('hidden');
+
+      var currentId = selectedPeak[specType];
+      document.getElementById('peak-selector-pills').innerHTML = data.peaks.map(function (pk) {
+        var isSel = pk.id === currentId;
+        return '<button onclick="focusPeak(\'' + specType + '\', \'' + pk.id + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ' +
+          (isSel ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50 hover:border-rose-200') + '">' +
+          pk.label + '</button>';
+      }).join('');
+
+      var peakObj = data.peaks.find(function (p) { return p.id === currentId; }) || data.peaks[0];
+      document.getElementById('peak-detail-tag').textContent = peakObj.tag;
+      document.getElementById('peak-detail-value').textContent = peakObj.label.split(' ')[0];
+      document.getElementById('peak-detail-title').textContent = peakObj.title;
+      document.getElementById('peak-detail-why').textContent = peakObj.why;
+      document.getElementById('peak-detail-part').textContent = peakObj.partText;
+      document.getElementById('mini-struct-highlight-label').textContent = MOLECULE_PARTS[peakObj.part].badge;
+      document.getElementById('mini-structure-container').innerHTML = buildCaffeineStructureSVG(peakObj.part, false);
+    }
+
+    function renderEduAllView() {
+      document.getElementById('print-structure-container').innerHTML = buildCaffeineStructureSVG('RING', false);
+      document.getElementById('all-uv-svg').innerHTML = buildUVSpectrumSVG(false);
+      document.getElementById('all-ir-svg').innerHTML = buildIRSpectrumSVG(false);
+      document.getElementById('all-ms-svg').innerHTML = buildMSSpectrumSVG(false);
+      document.getElementById('all-nmr-svg').innerHTML = buildNMRSpectrumSVG(false);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', function () {
+      updateApiKeyUI();
+      var savedModel = getPreferredModel();
+      var modelSelect = document.getElementById('modelSelect');
+      if (modelSelect && savedModel) modelSelect.value = savedModel;
+
+      renderUploadSlots();
+      renderElucidationResults(DEMO_PRESETS.furaneol, true);
+      renderEduOverview();
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeApiKeyModal();
+          closeGroupModal();
+        }
+      });
+
+      var apiKeyInput = document.getElementById('apiKeyInput');
+      if (apiKeyInput) {
+        apiKeyInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') saveApiKey();
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
