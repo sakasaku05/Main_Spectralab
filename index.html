@@ -541,7 +541,6 @@
     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm no-print modal-backdrop-anim"
     onclick="if(event.target === this) closeApiKeyModal()">
     <div class="bg-[#1b2230] rounded-2xl border border-slate-700 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden modal-card-anim">
-      <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-700/80 bg-[#141821] flex items-start justify-between gap-3 shrink-0">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Pengaturan Kunci AI Pribadi (BYOK)</span>
@@ -551,15 +550,12 @@
           class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
 
-      <!-- Modal Scrollable Body -->
       <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- Simple Explanation for Laypersons -->
         <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-400/25 text-xs text-slate-300 leading-relaxed">
           <strong class="text-indigo-300 block mb-1">Apa itu API Key dan kenapa perlu diisi?</strong>
           Anggap saja <strong>API Key</strong> seperti "kartu akses" pribadi dari penyedia AI (Google Gemini, ChatGPT, atau Claude) agar website ini bisa membaca foto spektra Anda. Kunci ini <strong>hanya disimpan di browser perangkat Anda sendiri</strong> (aman dan tidak dikirim ke server kami).
         </div>
 
-        <!-- Step 1: Choose AI Provider -->
         <div>
           <label class="block text-xs font-bold text-slate-200 mb-2">1. Pilih Penyedia AI yang Anda Miliki:</label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -592,12 +588,8 @@
           </div>
         </div>
 
-        <!-- Step 2: Step-by-step Beginner Instructions -->
-        <div id="providerTutorialBox" class="p-4 rounded-xl bg-[#141821] border border-slate-700/90 space-y-2 text-xs text-slate-300">
-          <!-- Populated dynamically by selectAiProvider() -->
-        </div>
+        <div id="providerTutorialBox" class="p-4 rounded-xl bg-[#141821] border border-slate-700/90 space-y-2 text-xs text-slate-300"></div>
 
-        <!-- Step 3: Input Field -->
         <div>
           <label for="apiKeyInput" id="apiKeyInputLabel" class="block text-xs font-bold text-slate-200 mb-1.5">
             2. Tempel (Paste) API Key Anda di Sini:
@@ -606,11 +598,9 @@
             class="w-full rounded-xl border border-slate-600 bg-[#11151c] px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <!-- Connection Test Result Box -->
         <div id="apiTestStatus" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="px-5 py-3.5 border-t border-slate-700/80 bg-[#141821] flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button onclick="removeApiKey()"
           class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/15 transition cursor-pointer">
@@ -713,7 +703,7 @@
     }
 
     // =========================================================================
-    // PART A: MULTI-PROVIDER BYOK API KEY & AI SPECTRA ANALYZER (NO HARDCODED KEY)
+    // PART A: MULTI-PROVIDER BYOK API KEY & AI SPECTRA ANALYZER
     // =========================================================================
     var STORAGE_KEY = 'spectralab_iso_user_api_key';
     var PROVIDER_STORAGE_KEY = 'spectralab_iso_user_ai_provider';
@@ -1328,7 +1318,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-api-key': apiKey,
+          'x-api-key': key,
           'anthropic-version': '2023-06-01',
           'anthropic-dangerous-direct-browser-access': 'true'
         },
@@ -1574,7 +1564,6 @@
         : '';
 
       panel.innerHTML = '' +
-        '<!-- 1. IDENTITY, 2D STRUCTURE, FORMULA, MR/AR & DBE -->' +
         '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card">' +
         '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-700/70">' +
         '<div class="flex flex-wrap items-center gap-2">' +
@@ -1631,7 +1620,6 @@
         '</div>' +
         '</div>' +
 
-        '<!-- 2. FUNCTIONAL GROUPS -->' +
         '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card">' +
         '<div class="flex items-center justify-between mb-3">' +
         '<h3 class="text-sm font-extrabold text-white">Gugus Fungsi &amp; Fragmen Struktural Teridentifikasi</h3>' +
@@ -1640,7 +1628,6 @@
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' + groupsHtml + '</div>' +
         '</div>' +
 
-        '<!-- 3. DETAILED PEAK INTERPRETATION PER SPECTRUM -->' +
         '<div class="bg-[#1b2230] rounded-2xl border border-slate-700/80 shadow-lg p-5 print-card anim-card space-y-4">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
         '<div>' +
@@ -1661,7 +1648,6 @@
         msPathwayHtml +
         '</div>' +
 
-        '<!-- 4. SCIENTIFIC CONCLUSION IN PROSE -->' +
         '<div class="bg-[#1b2230] rounded-2xl border-2 border-indigo-500/40 shadow-lg p-5 print-card anim-card">' +
         '<span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Pertanggungjawaban Ilmiah</span>' +
         '<h3 class="text-sm font-extrabold text-white">Kesimpulan Elusidasi Struktur</h3>' +
@@ -1908,7 +1894,7 @@
         '</svg>';
     }
 
-    // Complete Educational Library (8 Compounds: Kafein, Furaneol, Vanilin, Fenol, Aspirin, Amfetamin, Metamfetamin, Ketamin)
+    // Complete Educational Library (8 Compounds)
     var EDU_LIBRARY = {
       kafein: {
         key: 'kafein',
@@ -1947,7 +1933,7 @@
             summaryBadge: 'C=O: 1702 & 1662 cm⁻¹',
             summaryText: 'Doublet tajam 1702 & 1662 cm⁻¹ (2× C=O), 3114 cm⁻¹ (=C8–H sp²), 2955 cm⁻¹ (–CH₃), serta absen pita >3200 cm⁻¹.',
             peaks: [
-              { id: '3114', wn: 3114, trans: 76, shortLabel: 'Uluran =C8–H sp²', label: '3114 cm⁻¹ (=C8–H sp²)', tag: 'C–H Aromatik', title: 'Uluran =C–H sp² pada 3114 cm⁻¹', why: 'Muncul tepat di atas 3000 cm⁻¹ dari ikatan C8–H pada cincin imidazol.', partName: 'Proton C8–H cincin imidazol' },
+              { id: '3114', wn: 3114, trans: 76, shortLabel: 'Uluran =C8–H sp²', label: '3114 cm⁻¹ (=C8–H sp²)', tag: 'C–H Aromatik', title: 'Uluran =C8–H sp² pada 3114 cm⁻¹', why: 'Muncul tepat di atas 3000 cm⁻¹ dari ikatan C8–H pada cincin imidazol.', partName: 'Proton C8–H cincin imidazol' },
               { id: '2955', wn: 2955, trans: 78, shortLabel: 'Uluran –CH₃ sp³', label: '2955 cm⁻¹ (–CH₃ sp³)', tag: 'C–H Alifatik', title: 'Uluran C–H Metil pada 2955 cm⁻¹', why: 'Regangan ikatan C–H jenuh (sp³) dari tiga gugus N–CH₃.', partName: 'Tiga gugus metil (N1, N3, N7–CH₃)' },
               { id: '1702', wn: 1702, trans: 6, shortLabel: 'C2=O Urea Siklik', label: '1702 cm⁻¹ (C2=O)', tag: 'Karbonil Utama 1', title: 'Karbonil C2=O pada 1702 cm⁻¹', why: 'Karbonil urea siklik yang diapit dua nitrogen amida.', partName: 'Gugus karbonil C2=O' },
               { id: '1662', wn: 1662, trans: 8, shortLabel: 'C6=O Terkonjugasi', label: '1662 cm⁻¹ (C6=O)', tag: 'Karbonil Utama 2', title: 'Karbonil C6=O pada 1662 cm⁻¹', why: 'Frekuensi lebih rendah dari C2=O karena terkonjugasi dengan ikatan rangkap C4=C5.', partName: 'Gugus karbonil C6=O' },
@@ -2980,6 +2966,7 @@
       }
     });
   </script>
+  <script src="spectra-reverse.js"></script>
   <script src="retrosintesis.js"></script>
 </body>
 
