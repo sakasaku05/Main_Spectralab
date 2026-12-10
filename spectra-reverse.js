@@ -1,9 +1,9 @@
 /**
- * spectra-reverse.js
+ * spectra-reverse.js (Fixed API Key Auto-Detection)
  * Fitur:
- * 1. Prediksi 5 Spektra (UV-Vis, FTIR, EI-MS, 1H NMR, 13C NMR) dari Nama Senyawa
- * 2. Prompt Spektroskopi Mendalam (Eksitasi pi->pi*, n->pi*, Pembelahan alfa/beta, dll.)
- * 3. Tautan Verifikasi Silang NIST WebBook & PubChem (untuk senyawa tidak umum)
+ * 1. Auto-detect API Key dari index.html (localStorage / DOM modal)
+ * 2. Prediksi 5 Spektra (UV-Vis, FTIR, EI-MS, 1H NMR, 13C NMR) + Eksitasi & Fragmentasi alfa/beta
+ * 3. Tautan Verifikasi Silang NIST WebBook & PubChem
  * 4. Riwayat Pencarian (Search History) tersimpan di localStorage
  */
 
@@ -35,11 +35,85 @@
   }
 
   function getStoredApiConfig() {
-    const provider = localStorage.getItem('spectralab_provider') || 'gemini';
-    const apiKey =
-      localStorage.getItem('spectralab_api_key') ||
-      localStorage.getItem('gemini_api_key') ||
-      '';
+    let apiKey = '';
+    let provider = '';
+
+    // 1. Cek nama key umum di localStorage
+    const knownKeyNames = [
+      'spectralab_api_key',
+      'spectralab_iso_api_key',
+      'gemini_api_key',
+      'GEMINI_API_KEY',
+      'ai_api_key',
+      'api_key',
+      'apiKey',
+      'openai_api_key',
+      'claude_api_key'
+    ];
+    for (const k of knownKeyNames) {
+      const val = (localStorage.getItem(k) || '').trim();
+      if (val && val.length > 10) {
+        apiKey = val;
+        break;
+      }
+    }
+
+    // 2. Scan seluruh localStorage jika nama key di index.html berbeda
+    if (!apiKey) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === HISTORY_KEY) continue;
+        const val = (localStorage.getItem(k) || '').trim();
+        if (
+          val.startsWith('AIza') ||
+          val.startsWith('sk-') ||
+          (k.toLowerCase().includes('key') && val.length > 15 && !val.startsWith('{') && !val.startsWith('['))
+        ) {
+          apiKey = val;
+          break;
+        }
+        // Cek jika tersimpan dalam format JSON object (misal { apiKey: "...", provider: "..." })
+        if (val.startsWith('{') && val.includes('AIza')) {
+          try {
+            const parsed = JSON.parse(val);
+            const found = parsed.apiKey || parsed.key || parsed.geminiKey || '';
+            if (found) {
+              apiKey = String(found).trim();
+              if (parsed.provider) provider = String(parsed.provider).toLowerCase();
+              break;
+            }
+          } catch {}
+        }
+      }
+    }
+
+    // 3. Fallback: cek langsung dari input modal API Key di DOM
+    if (!apiKey) {
+      const inputs = document.querySelectorAll('input[type="password"], input[id*="api" i], input[id*="key" i]');
+      for (const inp of inputs) {
+        const val = (inp.value || '').trim();
+        if (val.startsWith('AIza') || val.startsWith('sk-')) {
+          apiKey = val;
+          break;
+        }
+      }
+    }
+
+    // 4. Deteksi provider otomatis dari prefix API Key atau localStorage
+    if (!provider) {
+      if (apiKey.startsWith('AIza')) provider = 'gemini';
+      else if (apiKey.startsWith('sk-ant-')) provider = 'claude';
+      else if (apiKey.startsWith('sk-')) provider = 'openai';
+      else {
+        provider = (
+          localStorage.getItem('spectralab_provider') ||
+          localStorage.getItem('ai_provider') ||
+          localStorage.getItem('provider') ||
+          'gemini'
+        ).toLowerCase();
+      }
+    }
+
     return { provider, apiKey };
   }
 
@@ -47,7 +121,7 @@
     const { provider, apiKey } = getStoredApiConfig();
     if (!apiKey) {
       throw new Error(
-        'API Key belum diatur. Silakan klik tombol "Atur API Key AI" di pojok kanan atas terlebih dahulu.'
+        'API Key belum terdeteksi. Coba klik tombol "API Key" di pojok kanan atas lalu klik Simpan sekali lagi.'
       );
     }
 
@@ -87,7 +161,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
   "conclusion": "Kesimpulan analitik komprehensif dalam 2-3 kalimat."
 }`;
 
-    if (provider === 'gemini') {
+    if (provider.includes('gemini') || apiKey.startsWith('AIza')) {
       const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
       let lastErr = '';
       for (const m of models) {
@@ -110,7 +184,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
         lastErr = `Model ${m} status ${res.status}`;
       }
       throw new Error(`Gagal menghubungi Gemini API (${lastErr}).`);
-    } else if (provider === 'openai') {
+    } else if (provider.includes('openai') || apiKey.startsWith('sk-')) {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -127,7 +201,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
       const data = await res.json();
       return parseJsonSafely(data.choices[0].message.content);
     } else {
-      throw new Error('Provider API belum didukung di mode ini. Gunakan Gemini atau OpenAI.');
+      throw new Error('Provider API belum didukung di mode ini. Gunakan Google Gemini atau OpenAI.');
     }
   }
 
