@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpectraLab ISO v3.2 — Platform Kimia Organik & Spektroskopi</title>
+  <title>SpectraLab ISO v3.3 — Platform Kimia Organik & Spektroskopi</title>
   <script src="https://unpkg.com/smiles-drawer@2.0.1/dist/smiles-drawer.min.js"></script>
   <style>
     :root {
@@ -17,7 +17,6 @@
       --accent-2: #06b6d4;
       --success: #10b981;
       --danger: #ef4444;
-      /* Warna Grafik Spektra (Dark Mode) */
       --spec-bg: #090e1a;
       --spec-grid: rgba(148, 163, 184, 0.14);
       --spec-axis: #64748b;
@@ -37,7 +36,6 @@
       --border: rgba(15, 23, 42, 0.15);
       --text: #0f172a;
       --muted: #475569;
-      /* Warna Grafik Spektra (Light Mode - Kontras Tinggi) */
       --spec-bg: #ffffff;
       --spec-grid: rgba(15, 23, 42, 0.08);
       --spec-axis: #334155;
@@ -209,7 +207,7 @@
     <header class="topbar">
       <div>
         <h1 style="margin:0;font-size:19px;">
-          SpectraLab ISO <span class="badge-ver">v3.2 Adaptive</span>
+          SpectraLab ISO <span class="badge-ver">v3.3 Auto-Fallback</span>
         </h1>
         <div style="font-size:12.5px;color:var(--muted);">Platform Elusidasi Spektra, Struktur 2D, Sintesis & Retrosintesis</div>
       </div>
@@ -228,7 +226,6 @@
             <button id="mode-search" class="sw-btn" type="button">🔍 Cari Senyawa</button>
           </div>
 
-          <!-- Upload Mode -->
           <div id="pane-upload">
             <label id="dropzone-box" class="dropzone" style="display:block;">
               <input id="file-input" type="file" accept="image/*" multiple style="display:none;" />
@@ -240,7 +237,6 @@
             <button id="btn-analyze-img" class="primary-btn" type="button">🔬 Identifikasi & Gambar 5 Spektra</button>
           </div>
 
-          <!-- Search Mode -->
           <div id="pane-search" style="display:none;">
             <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
               Ketik nama IUPAC atau dagang (contoh: <em>5-alfa-kolestana</em>, <em>Fenol</em>, <em>Aspirin</em>, <em>Metamfetamin</em>).
@@ -263,7 +259,7 @@
             <div style="font-size:38px;margin-bottom:10px;">🧪</div>
             <h3 style="margin:0 0 8px;color:var(--text);">Siap Merender Struktur 2D & 5 Grafik Spektra</h3>
             <p style="margin:0;font-size:13px;line-height:1.6;">
-              Unggah foto spektra (dilengkapi <strong>preview gambar</strong>) atau pilih <strong>Cari Senyawa</strong> untuk melihat struktur 2D resolusi tinggi & 5 spektra adaptif Light/Dark Mode.
+              Unggah foto spektra atau pilih <strong>Cari Senyawa</strong>. Sistem otomatis menggunakan model AI tertinggi yang tersedia dan beralih ke model cadangan jika terkena limit kuota (429).
             </p>
           </div>
         </div>
@@ -282,7 +278,7 @@
     <div class="modal">
       <h3 style="margin:0 0 6px;">🔑 Pengaturan API Key AI (Terpadu)</h3>
       <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);">
-        Disimpan lokal di browser Anda dan otomatis dipakai oleh semua tab.
+        Disimpan lokal di browser Anda dan otomatis memakai <em>auto-fallback</em> dari model tertinggi ke model cadangan (Pro → Flash → Flash-Lite).
       </p>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Penyedia AI:</label>
       <select id="provider-select" class="input">
@@ -484,6 +480,7 @@
       }
     };
 
+    // === OTAK AI TERPUSAT DENGAN WATERFALL OTOMATIS (PRO -> FLASH -> LITE -> CADANGAN) ===
     window.SpectraLab = {
       KEY_STORAGE: 'spectralab_v2_apikey',
       PROV_STORAGE: 'spectralab_v2_provider',
@@ -492,24 +489,61 @@
       calcDBE,
       parseNum,
       openZoom,
+      lastUsedModel: '',
 
       getApiKey() { return (localStorage.getItem(this.KEY_STORAGE) || '').trim(); },
       getProvider() { return localStorage.getItem(this.PROV_STORAGE) || 'gemini'; },
 
-      async discoverGeminiModels(apiKey) {
-        const preferred = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash'];
+      rankGeminiModel(name) {
+        const n = name.toLowerCase();
+        const verMatch = n.match(/(?:gemini|gemma)-(\d+(?:\.\d+)?)/);
+        const ver = verMatch ? parseFloat(verMatch[1]) : 1.0;
+        const isAlias = n.includes('latest');
+        const isLite = n.includes('lite') || n.includes('8b');
+        const isPro = n.includes('pro') && !n.includes('flash');
+        const isFlash = n.includes('flash') && !isLite;
+        const isGemma = n.startsWith('gemma');
+
+        // Semakin tinggi skor, semakin dulu dicoba (Model tertinggi -> Flash -> Flash-Lite -> Alias -> Gemma)
+        if (isGemma) return 100 + ver;
+        if (isAlias) return 200 + ver;
+        if (isLite) return 300 + ver * 10;
+        if (isFlash) return 400 + ver * 10;
+        if (isPro) return 500 + ver * 10;
+        return 250 + ver;
+      },
+
+      async discoverGeminiModels(apiKey, hasImages = false) {
+        const hardcodedFallback = [
+          'gemini-2.5-pro',
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-2.0-flash',
+          'gemini-2.0-flash-lite',
+          'gemini-1.5-pro',
+          'gemini-1.5-flash',
+          'gemini-1.5-flash-8b'
+        ];
+        const skipRe = /(embedding|imagen|veo|tts|audio|live|aqa|robotics|computer-use|deep-research|lyria|learnlm)/i;
+
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-          if (!r.ok) return preferred;
+          if (!r.ok) return hardcodedFallback;
           const d = await r.json();
           const available = (d.models || [])
             .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-            .map(m => m.name.replace(/^models\//, ''));
-          // Prioritaskan model berkualitas tinggi untuk membaca grafik spektra (hindari lite di urutan awal)
-          const ordered = preferred.filter(p => available.includes(p));
-          const others = available.filter(n => n.includes('gemini') && !n.includes('lite') && !ordered.includes(n));
-          return [...new Set([...ordered, ...others, ...preferred])];
-        } catch { return preferred; }
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(n => !skipRe.test(n))
+            .filter(n => (!hasImages ? true : !n.toLowerCase().startsWith('gemma')));
+
+          // Urutkan dari model tertinggi -> standar -> lite (kuota terpisah) -> cadangan
+          available.sort((a, b) => this.rankGeminiModel(b) - this.rankGeminiModel(a));
+
+          // Gabungkan hasil dinamis + cadangan tanpa duplikat
+          return [...new Set([...available, ...hardcodedFallback])];
+        } catch {
+          return hardcodedFallback;
+        }
       },
 
       async callAI(promptText, base64Images = []) {
@@ -518,37 +552,69 @@
         if (!apiKey) throw new Error('API Key belum diatur. Klik tombol "Atur API Key AI" di pojok kanan atas.');
 
         if (provider === 'gemini' || apiKey.startsWith('AIza')) {
-          const models = await this.discoverGeminiModels(apiKey);
+          const hasImages = base64Images.length > 0;
+          const models = await this.discoverGeminiModels(apiKey, hasImages);
           const parts = [{ text: promptText }];
           base64Images.forEach(img => parts.push({ inline_data: { mime_type: img.mime, data: img.data } }));
-          let lastErr = '';
-          for (const m of models.slice(0, 5)) {
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
+
+          const tried = [];
+          // Coba hingga 12 model berbeda (Pro -> Flash -> Flash-Lite -> cadangan lain)
+          for (const m of models.slice(0, 12)) {
+            try {
+              const res = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
+                }
+              );
+
+              if (res.ok) {
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (text.trim()) {
+                  this.lastUsedModel = m;
+                  return text;
+                }
+                tried.push(`${m} (respons kosong)`);
+                continue;
               }
-            );
-            if (res.ok) {
-              const data = await res.json();
-              return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+              if (res.status === 401 || res.status === 403) {
+                throw new Error(`API Key ditolak oleh Google Gemini (HTTP ${res.status}). Periksa kembali kunci Anda di Google AI Studio.`);
+              }
+
+              // 429 (limit kuota), 404 (tidak ada), 503 (sibuk), 400 -> langsung lanjut ke model berikutnya
+              tried.push(`${m} (${res.status})`);
+            } catch (netErr) {
+              if (netErr.message.includes('API Key ditolak')) throw netErr;
+              tried.push(`${m} (err)`);
             }
-            lastErr = `${m} (${res.status})`;
           }
-          throw new Error(`Gemini API gagal merespons (${lastErr}).`);
+
+          throw new Error(
+            `Semua model Gemini pada API Key ini sedang penuh/limit (429) atau tidak merespons. Tunggu 30–60 detik lalu coba lagi, atau ganti API Key baru. [Dicoba: ${tried.slice(0, 6).join(', ')}]`
+          );
         } else {
+          const openaiModels = ['gpt-4o', 'gpt-4o-mini'];
           const content = [{ type: 'text', text: promptText }];
           base64Images.forEach(img => content.push({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.data}` } }));
-          const res = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.1, messages: [{ role: 'user', content }] })
-          });
-          if (!res.ok) throw new Error(`OpenAI error: ${res.status}`);
-          const data = await res.json();
-          return data.choices[0].message.content;
+          let lastErr = '';
+          for (const om of openaiModels) {
+            const res = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+              body: JSON.stringify({ model: om, temperature: 0.1, messages: [{ role: 'user', content }] })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              this.lastUsedModel = om;
+              return data.choices[0].message.content;
+            }
+            lastErr = `${om} (${res.status})`;
+          }
+          throw new Error(`OpenAI gagal merespons (${lastErr}).`);
         }
       },
 
@@ -641,7 +707,7 @@
       );
     }
 
-    function renderSpectraReport(data) {
+    function renderSpectraReport(data, modelUsed = '') {
       const out = document.getElementById('tab1-output');
       const engName = data.english_name || data.name || '';
       const nist = `https://webbook.nist.gov/cgi/cbook.cgi?Name=${encodeURIComponent(engName || data.iupac)}&Units=SI`;
@@ -654,6 +720,10 @@
       const hnmrPeaks = normNmr(data.hnmr);
       const cnmrPeaks = normNmr(data.cnmr);
       const pubchemNameImg = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(engName)}/PNG?image_size=420x420`;
+
+      const modelTag = modelUsed
+        ? `<span class="chip" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);color:#10b981;cursor:default;">⚡ ${modelUsed}</span>`
+        : '';
 
       const observedBox = Array.isArray(data.observed_from_image) && data.observed_from_image.length
         ? `<div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);font-size:12.5px;">
@@ -680,6 +750,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
               <a href="${nist}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">Verifikasi NIST WebBook ↗</a>
               <a href="${pubchem}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">Cek PubChem ↗</a>
+              ${modelTag}
             </div>
           </div>
         </div>
@@ -745,7 +816,7 @@
       box.innerHTML = list.map((it, i) => `<button class="chip" data-hi="${i}">🕒 ${it.q}</button>`).join('');
       box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         const item = getHist()[Number(b.dataset.hi)];
-        if (item) { document.getElementById('search-input').value = item.q; renderSpectraReport(item.data); }
+        if (item) { document.getElementById('search-input').value = item.q; renderSpectraReport(item.data, 'Riwayat Lokal'); }
       }));
     }
     renderHist();
@@ -778,10 +849,10 @@
       const btn = document.getElementById('btn-search-name');
       const out = document.getElementById('tab1-output');
       btn.disabled = true; btn.textContent = '⏳ Merender 2D & 5 Spektra...';
-      out.innerHTML = `<div style="padding:20px;">⏳ Menyusun struktur 2D & 5 grafik spektra untuk <strong>${q}</strong>...</div>`;
+      out.innerHTML = `<div style="padding:20px;">⏳ Mencari model AI terbaik & menyusun struktur 2D + 5 spektra untuk <strong>${q}</strong>...</div>`;
       try {
-        const prompt = `Anda pakar spektroskopi organik & forensik (standar NIST / SDBS / Silverstein).
-Berikan profil data spektroskopi LENGKAP & AKURAT untuk senyawa: "${q}".
+        const prompt = `Anda pakar spektroskopi organik & toksikologi analitik (standar NIST / SDBS / Silverstein).
+Untuk keperluan edukasi identifikasi instrumen (bukan sintesis), berikan profil data spektroskopi LENGKAP & AKURAT untuk senyawa: "${q}".
 Wajib: isi english_name standar PubChem, SMILES valid, eksitasi UV-Vis, dan puncak diagnostik EI-MS lengkap dengan intensitas relatif (rel 1-100) termasuk pembelahan α/β (khusus 5-alfa-kolestana wajib sertakan M+ 372, 357, 329, 262, serta base peak steroid 217 [rel:100], 218, 149).
 ${NEUTRAL_JSON_SCHEMA}`;
         const raw = await SpectraLab.callAI(prompt);
@@ -790,9 +861,9 @@ ${NEUTRAL_JSON_SCHEMA}`;
         list.unshift({ q, data });
         localStorage.setItem(SpectraLab.HIST_STORAGE, JSON.stringify(list.slice(0, 15)));
         renderHist();
-        renderSpectraReport(data);
+        renderSpectraReport(data, SpectraLab.lastUsedModel);
       } catch (err) {
-        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;">⚠️ ${err.message}</div>`;
+        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;line-height:1.5;">⚠️ ${err.message}</div>`;
       } finally {
         btn.disabled = false; btn.textContent = '🔍 Tampilkan Struktur 2D & 5 Spektra';
       }
@@ -801,7 +872,7 @@ ${NEUTRAL_JSON_SCHEMA}`;
     document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter') runSearchByName(); });
 
     // === UNGGAH FOTO SPEKTRA + PREVIEW THUMBNAIL ===
-    let uploadedItems = []; // { file, dataUrl, mime, base64 }
+    let uploadedItems = [];
 
     function renderUploadPreviews() {
       const grid = document.getElementById('upload-preview-grid');
@@ -864,26 +935,26 @@ ${NEUTRAL_JSON_SCHEMA}`;
       const btn = document.getElementById('btn-analyze-img');
       const out = document.getElementById('tab1-output');
       btn.disabled = true; btn.textContent = '⏳ Membaca Puncak Foto...';
-      out.innerHTML = `<div style="padding:20px;">⏳ Membaca nilai sumbu, base peak, dan gugus fungsi dari ${uploadedItems.length} foto spektra...</div>`;
+      out.innerHTML = `<div style="padding:20px;">⏳ Mencari model vision terbaik & membaca puncak dari ${uploadedItems.length} foto spektra...</div>`;
       try {
         const imgs = uploadedItems.map(it => ({ mime: it.mime, data: it.base64 }));
         const prompt = `Anda adalah ahli kimia analitik & toksikologi forensik (standar NIST / SDBS / Silverstein).
 TUGAS: Identifikasi senyawa SEBENARNYA dari gambar spektra terlampir untuk tujuan edukasi identifikasi analitik (bukan sintesis).
 
 PROSEDUR WAJIB SEBELUM MENENTUKAN NAMA SENYAWA:
-1. Baca dengan sangat teliti angka-angka pada sumbu X, label puncak tertinggi (base peak 100%), ion molekul (M+), dan teks/judul apa pun jika tertera di gambar.
+1. Baca dengan teliti angka pada sumbu X, puncak tertinggi (base peak 100%), ion molekul (M+), dan teks/judul jika tertera di gambar.
 2. Terapkan kaidah spektroskopi secara ketat:
-   - Pada EI-MS: cek Aturan Nitrogen (M+ ganjil = jumlah atom N ganjil; base peak genap dari pembelahan α amina, misal m/z 58 [CH3CH=NHCH3]+ + m/z 91 tropilium + m/z 134 [M-15]+ + M+ 149 adalah khas METAMFETAMIN; m/z 44 + m/z 91 adalah AMFETAMIN; m/z 180/182 pola Cl 3:1 adalah KETAMIN; m/z 194 & 109 adalah KAFEIN; m/z 120 & 138 adalah ASPIRIN).
-   - Pada FTIR: bedakan 1 pita N-H (~3320 cm⁻¹ amina sekunder) vs 2 pita N-H (amina primer) vs pita lebar O-H, serta pita C=O (~1650-1750 cm⁻¹) dan aromatik monosubstitusi (700 & 745 cm⁻¹).
-   - Pada ¹H/¹³C NMR: cocokkan geseran kimia (δ ppm), multiplisitas, dan integrasi proton dengan struktur kandidat.
+   - Pada EI-MS: cek Aturan Nitrogen (M+ ganjil = jumlah atom N ganjil; m/z 58 [CH3CH=NHCH3]+ + m/z 91 tropilium + m/z 134 [M-15]+ + M+ 149 adalah METAMFETAMIN; m/z 44 + m/z 91 adalah AMFETAMIN; m/z 180/182 pola Cl 3:1 adalah KETAMIN; m/z 194 & 109 adalah KAFEIN; m/z 120 & 138 adalah ASPIRIN).
+   - Pada FTIR: bedakan 1 pita N-H (~3320 cm⁻¹ amina sekunder) vs 2 pita N-H (amina primer) vs pita lebar O-H, pita C=O (~1650-1750 cm⁻¹), dan aromatik monosubstitusi (700 & 745 cm⁻¹).
+   - Pada ¹H/¹³C NMR: cocokkan geseran kimia (δ ppm), multiplisitas, dan integrasi proton.
 3. Tuliskan puncak-puncak persis yang Anda baca dari foto pada array "observed_from_image".
-4. Setelah yakin 100% cocok dengan bukti visual di foto, lengkapi seluruh data profil 5 spektra (UV-Vis, FTIR, EI-MS, ¹H NMR, ¹³C NMR), english_name PubChem, dan SMILES valid senyawa tersebut.
+4. Setelah cocok dengan bukti visual di foto, lengkapi data 5 spektra, english_name PubChem, dan SMILES valid senyawa tersebut.
 
 ${NEUTRAL_JSON_SCHEMA}`;
         const raw = await SpectraLab.callAI(prompt, imgs);
-        renderSpectraReport(SpectraLab.parseJSON(raw));
+        renderSpectraReport(SpectraLab.parseJSON(raw), SpectraLab.lastUsedModel);
       } catch (err) {
-        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;">⚠️ ${err.message}</div>`;
+        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;line-height:1.5;">⚠️ ${err.message}</div>`;
       } finally {
         btn.disabled = false; btn.textContent = '🔬 Identifikasi & Gambar 5 Spektra';
       }
