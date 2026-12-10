@@ -1,10 +1,9 @@
 /**
- * spectra-reverse.js (Fixed API Key Auto-Detection)
- * Fitur:
- * 1. Auto-detect API Key dari index.html (localStorage / DOM modal)
- * 2. Prediksi 5 Spektra (UV-Vis, FTIR, EI-MS, 1H NMR, 13C NMR) + Eksitasi & Fragmentasi alfa/beta
- * 3. Tautan Verifikasi Silang NIST WebBook & PubChem
- * 4. Riwayat Pencarian (Search History) tersimpan di localStorage
+ * spectra-reverse.js (Unified Card + Auto-Detect API Key & Active Gemini Model)
+ * - Menggabungkan mode "Unggah Foto Spektra" & "Cari Nama Senyawa" dalam 1 kotak yang sama
+ * - Otomatis mendeteksi API Key (localStorage, sessionStorage, & DOM)
+ * - Otomatis memilih model Gemini yang aktif di API Key user (anti 404)
+ * - Menyimpan Riwayat Pencarian (Search History)
  */
 
 (function () {
@@ -34,94 +33,90 @@
     renderHistoryChips();
   }
 
+  function extractKeyFromValue(val) {
+    if (!val || typeof val !== 'string') return '';
+    const trimmed = val.trim();
+    if (trimmed.startsWith('AIza') && trimmed.length > 25) return trimmed;
+    if (trimmed.startsWith('sk-') && trimmed.length > 20) return trimmed;
+    if (trimmed.startsWith('{')) {
+      try {
+        const obj = JSON.parse(trimmed);
+        for (const v of Object.values(obj)) {
+          if (typeof v === 'string' && (v.startsWith('AIza') || v.startsWith('sk-'))) {
+            return v.trim();
+          }
+        }
+      } catch {}
+    }
+    return '';
+  }
+
   function getStoredApiConfig() {
     let apiKey = '';
-    let provider = '';
 
-    // 1. Cek nama key umum di localStorage
-    const knownKeyNames = [
-      'spectralab_api_key',
-      'spectralab_iso_api_key',
-      'gemini_api_key',
-      'GEMINI_API_KEY',
-      'ai_api_key',
-      'api_key',
-      'apiKey',
-      'openai_api_key',
-      'claude_api_key'
-    ];
-    for (const k of knownKeyNames) {
-      const val = (localStorage.getItem(k) || '').trim();
-      if (val && val.length > 10) {
-        apiKey = val;
-        break;
-      }
-    }
-
-    // 2. Scan seluruh localStorage jika nama key di index.html berbeda
-    if (!apiKey) {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
+    // 1. Scan localStorage & sessionStorage
+    const storages = [localStorage, sessionStorage];
+    for (const st of storages) {
+      if (apiKey) break;
+      for (let i = 0; i < st.length; i++) {
+        const k = st.key(i);
         if (!k || k === HISTORY_KEY) continue;
-        const val = (localStorage.getItem(k) || '').trim();
-        if (
-          val.startsWith('AIza') ||
-          val.startsWith('sk-') ||
-          (k.toLowerCase().includes('key') && val.length > 15 && !val.startsWith('{') && !val.startsWith('['))
-        ) {
-          apiKey = val;
+        const found = extractKeyFromValue(st.getItem(k));
+        if (found) {
+          apiKey = found;
           break;
-        }
-        // Cek jika tersimpan dalam format JSON object (misal { apiKey: "...", provider: "..." })
-        if (val.startsWith('{') && val.includes('AIza')) {
-          try {
-            const parsed = JSON.parse(val);
-            const found = parsed.apiKey || parsed.key || parsed.geminiKey || '';
-            if (found) {
-              apiKey = String(found).trim();
-              if (parsed.provider) provider = String(parsed.provider).toLowerCase();
-              break;
-            }
-          } catch {}
         }
       }
     }
 
-    // 3. Fallback: cek langsung dari input modal API Key di DOM
+    // 2. Fallback: cek input modal API Key di DOM
     if (!apiKey) {
-      const inputs = document.querySelectorAll('input[type="password"], input[id*="api" i], input[id*="key" i]');
+      const inputs = document.querySelectorAll('input');
       for (const inp of inputs) {
-        const val = (inp.value || '').trim();
-        if (val.startsWith('AIza') || val.startsWith('sk-')) {
-          apiKey = val;
+        const found = extractKeyFromValue(inp.value);
+        if (found) {
+          apiKey = found;
           break;
         }
       }
     }
 
-    // 4. Deteksi provider otomatis dari prefix API Key atau localStorage
-    if (!provider) {
-      if (apiKey.startsWith('AIza')) provider = 'gemini';
-      else if (apiKey.startsWith('sk-ant-')) provider = 'claude';
-      else if (apiKey.startsWith('sk-')) provider = 'openai';
-      else {
-        provider = (
-          localStorage.getItem('spectralab_provider') ||
-          localStorage.getItem('ai_provider') ||
-          localStorage.getItem('provider') ||
-          'gemini'
-        ).toLowerCase();
-      }
-    }
+    let provider = 'gemini';
+    if (apiKey.startsWith('sk-ant-')) provider = 'claude';
+    else if (apiKey.startsWith('sk-')) provider = 'openai';
 
     return { provider, apiKey };
+  }
+
+  async function discoverGeminiModels(apiKey) {
+    const fallback = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'];
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      );
+      if (!res.ok) return fallback;
+      const data = await res.json();
+      const available = (data.models || [])
+        .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map((m) => m.name.replace(/^models\//, ''));
+
+      // Prioritaskan model flash agar cepat & hemat kuota
+      const flashModels = available.filter((n) => n.toLowerCase().includes('flash'));
+      const otherGemini = available.filter(
+        (n) => n.toLowerCase().includes('gemini') && !n.toLowerCase().includes('flash')
+      );
+      const merged = [...flashModels, ...otherGemini, ...fallback];
+      return [...new Set(merged)];
+    } catch {
+      return fallback;
+    }
   }
 
   async function callAIForSpectra(compoundName) {
     const { provider, apiKey } = getStoredApiConfig();
     if (!apiKey) {
       throw new Error(
-        'API Key belum terdeteksi. Coba klik tombol "API Key" di pojok kanan atas lalu klik Simpan sekali lagi.'
+        'API Key tidak ditemukan. Klik tombol "API Key" di pojok kanan atas lalu klik Simpan.'
       );
     }
 
@@ -131,29 +126,29 @@ Tugas Anda: Berikan profil data spektroskopi LENGKAP dan AKURAT untuk senyawa: "
 ATURAN KETAT AKURASI KIMIA:
 1. Hitung rumus molekul dan berat molekul eksak (M+) dengan teliti.
 2. Untuk UV-Vis: Wajib sebutkan jenis transisi/eksitasi elektronik (misal: sigma->sigma*, n->sigma*, pi->pi*, n->pi*, atau "tidak menyerap di atas 200 nm karena tidak ada kromofor terkonjugasi" untuk alkana/steroid jenuh seperti 5-alfa-kolestana).
-3. Untuk EI-MS: Wajib tampilkan puncak ion molekul (M+) dan SEMUA puncak fragmentasi diagnostik utama termasuk kehilangan gugus metil [M-15]+, pembelahan alfa (alpha-cleavage), pembelahan beta (beta-cleavage), penataan ulang McLafferty, atau pemutusan cincin D/rantai samping (khusus steroid/hidrokarbon seperti 5-alfa-kolestana: sertakan M+ 372, [M-15]+ 357, fragmen area 329/262, serta base peak khas steroid m/z 217, 218, 149). Jangan melewatkan puncak utama!
-4. Untuk FTIR, 1H NMR, dan 13C NMR: Jelaskan mode vibrasi (ulur/tekuk) dan lingkungan kimia/shielding/deshielding.
+3. Untuk EI-MS: Wajib tampilkan puncak ion molekul (M+) dan SEMUA puncak fragmentasi diagnostik utama termasuk [M-15]+, pembelahan alfa (alpha-cleavage), pembelahan beta (beta-cleavage), penataan ulang McLafferty, atau pemutusan cincin/rantai samping (khusus steroid seperti 5-alfa-kolestana: sertakan M+ 372, [M-15]+ 357, fragmen area 329/262, serta base peak khas steroid m/z 217, 218, 149).
+4. Untuk FTIR, 1H NMR, dan 13C NMR: Jelaskan mode vibrasi dan lingkungan kimia/shielding.
 
 Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur persis berikut:
 {
   "name": "Nama Umum",
   "iupac": "Nama IUPAC lengkap",
-  "formula": "Rumus Molekul (misal C27H48)",
+  "formula": "Rumus Molekul",
   "mw": 372.67,
   "smiles": "SMILES valid",
-  "category": "Golongan senyawa (misal Steroid Hidrokarbon / Aromatik / dll)",
+  "category": "Golongan senyawa",
   "uv": {
     "summary": "Ringkasan serapan UV-Vis & eksitasi elektronik",
-    "peaks": [{"lambda": 210, "intensity": "Lemah/Kuat", "transition": "pi -> pi* / n -> pi* / sigma -> sigma*", "note": "Penjelasan kromofor & eksitasi"}]
+    "peaks": [{"lambda": 210, "intensity": "Lemah/Kuat", "transition": "pi -> pi* / n -> pi*", "note": "Penjelasan kromofor & eksitasi"}]
   },
   "ftir": {
-    "peaks": [{"wn": 2930, "intensity": "Kuat", "group": "C-H alifatik (sp3)", "mode": "Vibrasi ulur asimetris (stretching)"}]
+    "peaks": [{"wn": 2930, "intensity": "Kuat", "group": "C-H alifatik (sp3)", "mode": "Vibrasi ulur asimetris"}]
   },
   "ms": {
-    "peaks": [{"mz": 372, "rel": 45, "ion": "M+•", "mechanism": "Ion molekul; jelaskan pembelahan alfa/beta/cincin secara spesifik"}]
+    "peaks": [{"mz": 372, "rel": 45, "ion": "M+•", "mechanism": "Ion molekul; jelaskan pembelahan alfa/beta/cincin"}]
   },
   "hnmr": {
-    "peaks": [{"ppm": "0.65 - 1.95", "mult": "m", "int": "48H", "note": "Proton metil/metilen alifatik (terlindungi/shielded)"}]
+    "peaks": [{"ppm": "0.65 - 1.95", "mult": "m", "int": "48H", "note": "Proton alifatik (shielded)"}]
   },
   "cnmr": {
     "peaks": [{"ppm": 12.1, "note": "Karbon metil C-18 (sp3)"}]
@@ -161,12 +156,12 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
   "conclusion": "Kesimpulan analitik komprehensif dalam 2-3 kalimat."
 }`;
 
-    if (provider.includes('gemini') || apiKey.startsWith('AIza')) {
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    if (provider === 'gemini') {
+      const models = await discoverGeminiModels(apiKey);
       let lastErr = '';
-      for (const m of models) {
+      for (const m of models.slice(0, 6)) {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -181,10 +176,11 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
           const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           return parseJsonSafely(raw);
         }
-        lastErr = `Model ${m} status ${res.status}`;
+        const errBody = await res.text().catch(() => '');
+        lastErr = `${m} (${res.status}): ${errBody.slice(0, 120)}`;
       }
-      throw new Error(`Gagal menghubungi Gemini API (${lastErr}).`);
-    } else if (provider.includes('openai') || apiKey.startsWith('sk-')) {
+      throw new Error(`Gagal menghubungi Gemini API. Detail: ${lastErr}`);
+    } else if (provider === 'openai') {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -235,7 +231,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
       .join('');
 
     container.innerHTML = `
-      <div style="background:var(--card-bg,#1b2230);border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:18px;margin-top:16px;">
+      <div style="background:var(--card-bg,#1b2230);border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:18px;margin-top:14px;text-align:left;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:12px;">
           <div>
             <h3 style="margin:0 0 4px 0;font-size:18px;">${data.name} <span style="font-size:13px;font-weight:500;opacity:0.75;">(${data.formula || '-'})</span></h3>
@@ -247,7 +243,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;">
           <div style="background:rgba(15,23,42,0.35);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.15);">
             <h4 style="margin:0 0 8px 0;color:#38bdf8;">1. UV-Vis (Eksitasi Elektronik)</h4>
             <p style="font-size:12.5px;margin:0 0 8px 0;opacity:0.9;">${data.uv?.summary || '-'}</p>
@@ -264,12 +260,12 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
           </div>
         </div>
 
-        <div style="background:rgba(15,23,42,0.35);padding:14px;border-radius:10px;border:1px solid rgba(148,163,184,0.15);margin-top:14px;">
+        <div style="background:rgba(15,23,42,0.35);padding:14px;border-radius:10px;border:1px solid rgba(148,163,184,0.15);margin-top:12px;">
           <h4 style="margin:0 0 10px 0;color:#60a5fa;">3. EI-MS (Fragmentasi, Pembelahan α/β & Pemutusan Cincin)</h4>
           ${msBars}
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px;">
           <div style="background:rgba(15,23,42,0.35);padding:12px;border-radius:10px;border:1px solid rgba(148,163,184,0.15);">
             <h4 style="margin:0 0 8px 0;color:#34d399;">4. ¹H NMR (Geseran Kimia Proton)</h4>
             <ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;">
@@ -284,7 +280,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
           </div>
         </div>
 
-        <div style="margin-top:14px;padding:12px;border-radius:10px;background:rgba(59,130,246,0.1);border-left:4px solid #3b82f6;font-size:13px;">
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(59,130,246,0.1);border-left:4px solid #3b82f6;font-size:13px;">
           <strong>Kesimpulan Analitik:</strong> ${data.conclusion || '-'}
         </div>
       </div>
@@ -296,13 +292,13 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
     if (!box) return;
     const history = getHistory();
     if (!history.length) {
-      box.innerHTML = `<span style="font-size:12px;opacity:0.65;">Belum ada riwayat pencarian senyawa.</span>`;
+      box.innerHTML = `<span style="font-size:12px;opacity:0.65;">Belum ada riwayat pencarian.</span>`;
       return;
     }
     box.innerHTML = history
       .map(
         (item, idx) => `
-      <button type="button" data-hist-idx="${idx}" style="cursor:pointer;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(59,130,246,0.12);color:inherit;transition:0.2s;">
+      <button type="button" data-hist-idx="${idx}" style="cursor:pointer;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(59,130,246,0.12);color:inherit;">
         🕒 ${item.query}
       </button>`
       )
@@ -320,78 +316,158 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks, dengan struktur pe
     });
   }
 
-  function initReverseSpectraUI() {
-    if (document.getElementById('sl-reverse-card')) return;
-    const target =
-      document.querySelector('#tab-analyzer, #panel-analyzer, #analyzer-view, .tab-content') ||
-      document.querySelector('main') ||
-      document.body;
+  function findUploadCard() {
+    const buttons = Array.from(document.querySelectorAll('button'));
+    const analyzeBtn = buttons.find((b) =>
+      /identifikasi\s*&\s*analisis\s*spektra/i.test(b.textContent || '')
+    );
+    if (analyzeBtn) {
+      // Cari elemen pembungkus kartu terdekat
+      let el = analyzeBtn.parentElement;
+      while (el && el !== document.body) {
+        if (el.querySelector('input[type="file"]') || /dropbox\s*gambar/i.test(el.textContent || '')) {
+          return el;
+        }
+        el = el.parentElement;
+      }
+      return analyzeBtn.parentElement;
+    }
+    const fileInp = document.querySelector('input[type="file"]');
+    return fileInp ? fileInp.closest('section, div') : null;
+  }
 
-    const card = document.createElement('section');
-    card.id = 'sl-reverse-card';
-    card.style.cssText =
-      'margin:18px 0;padding:18px;border-radius:14px;background:var(--card-bg,#1b2230);border:1px solid rgba(148,163,184,0.22);';
+  function initUnifiedUI() {
+    if (document.getElementById('sl-unified-switcher')) return;
 
-    card.innerHTML = `
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <div>
-          <h3 style="margin:0;font-size:16px;">🔬 Prediksi 5 Spektra dari Nama Senyawa (AI + Eksitasi & Fragmentasi α/β)</h3>
-          <p style="margin:4px 0 0 0;font-size:12.5px;opacity:0.78;">Ketik nama IUPAC atau dagang (contoh: <em>5-alfa-kolestana</em>, <em>Fenol</em>, <em>Aspirin</em>, <em>Metamfetamin</em>) untuk memprediksi UV-Vis, FTIR, EI-MS, ¹H & ¹³C NMR.</p>
-        </div>
+    const uploadCard = findUploadCard();
+    if (!uploadCard) return;
+
+    // Bungkus isi asli kartu upload tanpa merusak event listener bawaan
+    const uploadPane = document.createElement('div');
+    uploadPane.id = 'sl-pane-upload';
+    while (uploadCard.firstChild) {
+      uploadPane.appendChild(uploadCard.firstChild);
+    }
+
+    // Buat tombol switch 2 mode di dalam kotak yang sama
+    const switcher = document.createElement('div');
+    switcher.id = 'sl-unified-switcher';
+    switcher.style.cssText =
+      'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin-bottom:14px;border-radius:10px;background:rgba(15,23,42,0.45);border:1px solid rgba(148,163,184,0.2);';
+
+    switcher.innerHTML = `
+      <button id="sl-sw-upload" type="button" style="cursor:pointer;padding:8px 10px;border-radius:8px;border:none;font-size:12.5px;font-weight:600;background:#4f46e5;color:#fff;transition:0.2s;">
+        📷 Unggah Foto Spektra
+      </button>
+      <button id="sl-sw-search" type="button" style="cursor:pointer;padding:8px 10px;border-radius:8px;border:none;font-size:12.5px;font-weight:600;background:transparent;color:inherit;opacity:0.8;transition:0.2s;">
+        🔍 Cari Nama Senyawa
+      </button>
+    `;
+
+    // Buat panel pencarian nama senyawa di dalam kotak yang sama
+    const searchPane = document.createElement('div');
+    searchPane.id = 'sl-pane-search';
+    searchPane.style.display = 'none';
+    searchPane.innerHTML = `
+      <div style="margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.5px;color:#38bdf8;margin-bottom:4px;">PREDIKSI 5 SPEKTRA (AI + EKSITASI & FRAGMENTASI α/β)</div>
+        <div style="font-size:12.5px;opacity:0.8;">Ketik nama IUPAC atau dagang (misal: <em>5-alfa-kolestana</em>, <em>Fenol</em>, <em>Aspirin</em>).</div>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <input id="sl-reverse-input" type="text" placeholder="Ketik nama senyawa (misal: 5-alfa-kolestana)..." style="flex:1;min-width:220px;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.45);color:inherit;font-size:14px;" />
-        <button id="sl-reverse-btn" type="button" style="cursor:pointer;padding:10px 16px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:600;font-size:13.5px;">Analisis Spektra</button>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input id="sl-reverse-input" type="text" placeholder="Ketik nama senyawa (misal: cholestane)..." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.45);color:inherit;font-size:14px;" />
+        <button id="sl-reverse-btn" type="button" style="cursor:pointer;width:100%;padding:11px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#4f46e5,#06b6d4);color:#fff;font-weight:700;font-size:13.5px;">🔬 Tampilkan 5 Spektra Senyawa</button>
       </div>
 
       <div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.25);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:12px;font-weight:600;opacity:0.85;">Riwayat Pencarian (Klik untuk muat ulang tanpa API):</span>
-          <button id="sl-history-clear" type="button" style="cursor:pointer;background:none;border:none;color:#f87171;font-size:11.5px;">Hapus Riwayat</button>
+          <span style="font-size:11.5px;font-weight:600;opacity:0.85;">Riwayat Pencarian (Tanpa Kuota API):</span>
+          <button id="sl-history-clear" type="button" style="cursor:pointer;background:none;border:none;color:#f87171;font-size:11px;">Hapus</button>
         </div>
         <div id="sl-history-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
-
-      <div id="sl-reverse-output"></div>
     `;
 
-    target.appendChild(card);
+    // Area output (ditempatkan tepat di bawah grid/kartu agar lebar penuh & enak dibaca)
+    const outBox = document.createElement('div');
+    outBox.id = 'sl-reverse-output';
+    outBox.style.width = '100%';
+
+    uploadCard.appendChild(switcher);
+    uploadCard.appendChild(uploadPane);
+    uploadCard.appendChild(searchPane);
+
+    const parentRow = uploadCard.parentElement;
+    if (parentRow && parentRow.parentElement) {
+      parentRow.parentElement.insertBefore(outBox, parentRow.nextSibling);
+    } else {
+      uploadCard.insertAdjacentElement('afterend', outBox);
+    }
+
     renderHistoryChips();
 
-    const btn = document.getElementById('sl-reverse-btn');
-    const input = document.getElementById('sl-reverse-input');
-    const out = document.getElementById('sl-reverse-output');
+    // Logika switch mode
+    const btnUp = document.getElementById('sl-sw-upload');
+    const btnSr = document.getElementById('sl-sw-search');
 
+    function setMode(mode) {
+      if (mode === 'upload') {
+        uploadPane.style.display = 'block';
+        searchPane.style.display = 'none';
+        btnUp.style.background = '#4f46e5';
+        btnUp.style.color = '#fff';
+        btnUp.style.opacity = '1';
+        btnSr.style.background = 'transparent';
+        btnSr.style.color = 'inherit';
+        btnSr.style.opacity = '0.8';
+      } else {
+        uploadPane.style.display = 'none';
+        searchPane.style.display = 'block';
+        btnSr.style.background = '#4f46e5';
+        btnSr.style.color = '#fff';
+        btnSr.style.opacity = '1';
+        btnUp.style.background = 'transparent';
+        btnUp.style.color = 'inherit';
+        btnUp.style.opacity = '0.8';
+      }
+    }
+
+    btnUp.addEventListener('click', () => setMode('upload'));
+    btnSr.addEventListener('click', () => setMode('search'));
+
+    // Event pencarian
+    const runBtn = document.getElementById('sl-reverse-btn');
+    const input = document.getElementById('sl-reverse-input');
     document.getElementById('sl-history-clear').addEventListener('click', clearHistory);
 
     async function runSearch() {
       const q = input.value.trim();
       if (!q) return;
-      btn.disabled = true;
-      btn.textContent = 'Memproses...';
-      out.innerHTML = `<div style="margin-top:12px;font-size:13px;opacity:0.85;">⏳ Menghitung pola eksitasi elektronik & fragmentasi EI-MS untuk <strong>${q}</strong>...</div>`;
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Menganalisis...';
+      outBox.innerHTML = `<div style="margin-top:14px;padding:14px;border-radius:12px;background:var(--card-bg,#1b2230);border:1px solid rgba(148,163,184,0.2);font-size:13px;">⏳ Menghitung pola eksitasi elektronik & fragmentasi EI-MS untuk <strong>${q}</strong>...</div>`;
       try {
         const data = await callAIForSpectra(q);
         saveToHistory({ query: q, ts: Date.now(), data });
-        renderResult(data, out);
+        renderResult(data, outBox);
+        outBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (err) {
-        out.innerHTML = `<div style="margin-top:12px;padding:10px;border-radius:8px;background:rgba(239,68,68,0.15);color:#fca5a5;font-size:13px;">⚠️ ${err.message}</div>`;
+        outBox.innerHTML = `<div style="margin-top:14px;padding:12px;border-radius:10px;background:rgba(239,68,68,0.15);color:#fca5a5;font-size:13px;">⚠️ ${err.message}</div>`;
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Analisis Spektra';
+        runBtn.disabled = false;
+        runBtn.textContent = '🔬 Tampilkan 5 Spektra Senyawa';
       }
     }
 
-    btn.addEventListener('click', runSearch);
+    runBtn.addEventListener('click', runSearch);
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') runSearch();
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initReverseSpectraUI);
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initUnifiedUI, 150));
   } else {
-    initReverseSpectraUI();
+    setTimeout(initUnifiedUI, 150);
   }
 })();
