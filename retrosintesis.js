@@ -1,5 +1,5 @@
 /**
- * retrosintesis.js — Mengisi Tab 2 (#tab-2-root) & Tab 4 (#tab-4-root)
+ * retrosintesis.js — Tab 2 (#tab-2-root) & Tab 4 (#tab-4-root)
  */
 (function () {
   const BLOCKED = [
@@ -76,9 +76,9 @@ Analisis 1 paket lengkap untuk senyawa target: "${name || 'sesuai gambar struktu
 Balas HANYA JSON valid:
 {
   "target": "Nama Senyawa (Rumus)",
-  "retro_steps": ["Diskoneksi (ikatan apa yang diputus, synthon, dan ekuivalen sintetik/reaktan)"],
+  "retro_steps": ["Diskoneksi (ikatan yang diputus, synthon, dan reaktan)"],
   "forward_route": "Skema sintesis maju: Reaktan + Reagen/Kondisi -> Produk",
-  "mechanism_steps": ["Tahap 1: Jelaskan atom donor elektron menyerang atom elektrofil & ikatan yang putus", "Tahap 2: ..."],
+  "mechanism_steps": ["Tahap 1: Atom donor elektron menyerang elektrofil & ikatan yang putus", "Tahap 2: ..."],
   "alternatives": "Catatan singkat 1-2 jalur alternatif"
 }`;
         const raw = await window.SpectraLab.callAI(prompt, imgs);
