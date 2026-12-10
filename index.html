@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpectraLab ISO v3.3 — Platform Kimia Organik & Spektroskopi</title>
+  <title>SpectraLab ISO — Platform Kimia Organik & Spektroskopi</title>
   <script src="https://unpkg.com/smiles-drawer@2.0.1/dist/smiles-drawer.min.js"></script>
   <style>
     :root {
-      --bg: #0b101b;
-      --bg-panel: #151d2e;
-      --bg-input: #0e1422;
+      --bg: #0f141e;
+      --bg-panel: #182030;
+      --bg-input: #111827;
       --border: rgba(148, 163, 184, 0.22);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -17,49 +17,28 @@
       --accent-2: #06b6d4;
       --success: #10b981;
       --danger: #ef4444;
-      --spec-bg: #090e1a;
-      --spec-grid: rgba(148, 163, 184, 0.14);
-      --spec-axis: #64748b;
-      --spec-tick: #94a3b8;
-      --col-uv: #38bdf8;
-      --col-ir: #c084fc;
-      --col-ms: #60a5fa;
-      --col-ms-base: #22d3ee;
-      --col-hnmr: #34d399;
-      --col-cnmr: #fbbf24;
-      --hex-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%236366f1' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E");
     }
     [data-theme="light"] {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --bg-panel: #ffffff;
       --bg-input: #f8fafc;
-      --border: rgba(15, 23, 42, 0.15);
+      --border: rgba(15, 23, 42, 0.14);
       --text: #0f172a;
       --muted: #475569;
-      --spec-bg: #ffffff;
-      --spec-grid: rgba(15, 23, 42, 0.08);
-      --spec-axis: #334155;
-      --spec-tick: #334155;
-      --col-uv: #0284c7;
-      --col-ir: #7c3aed;
-      --col-ms: #1d4ed8;
-      --col-ms-base: #0891b2;
-      --col-hnmr: #059669;
-      --col-cnmr: #b45309;
-      --hex-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%234f46e5' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: var(--hex-bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
+      background-image: radial-gradient(rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
     .sidebar {
-      width: 255px;
+      width: 250px;
       background: var(--bg-panel);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
@@ -89,33 +68,30 @@
       background: linear-gradient(90deg, var(--accent), #6366f1);
       color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
     }
-    .main { flex: 1; padding: 20px 26px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .main { flex: 1; padding: 20px 26px; max-width: 1200px; width: 100%; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--border);
-    }
-    .badge-ver {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      background: rgba(6, 182, 212, 0.15); color: var(--col-uv); border: 1px solid rgba(6, 182, 212, 0.35);
-      margin-left: 8px; vertical-align: middle;
     }
     .topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .pill-btn {
       padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
       background: var(--bg-panel); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
-    .pill-btn.key-ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); color: #10b981; }
-    .pill-btn.key-miss { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #d97706; }
+    .pill-btn.key-ok { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.12); color: #34d399; }
+    .pill-btn.key-miss { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
-    .struct-header { display: grid; grid-template-columns: 260px 1fr; gap: 18px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
-    @media (max-width: 960px) {
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; gap: 8px; }
-      .grid-2, .struct-header { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
-    .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
     .switcher {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
       background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px;
@@ -126,22 +102,10 @@
     }
     .sw-btn.active { background: var(--accent); color: #fff; }
     .dropzone {
-      border: 2px dashed var(--border); border-radius: 12px; padding: 20px 14px;
-      text-align: center; cursor: pointer; background: var(--bg-input); margin-bottom: 12px; transition: 0.2s;
+      border: 2px dashed var(--border); border-radius: 12px; padding: 24px 14px;
+      text-align: center; cursor: pointer; background: var(--bg-input); margin-bottom: 12px;
     }
     .dropzone:hover { border-color: var(--accent-2); }
-    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .preview-item {
-      position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
-      background: var(--bg-input); padding: 4px; text-align: center;
-    }
-    .preview-item img { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; display: block; cursor: zoom-in; }
-    .preview-name { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; padding: 0 2px; }
-    .preview-del {
-      position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
-      border: none; background: rgba(239, 68, 68, 0.9); color: #fff; font-size: 12px;
-      line-height: 20px; cursor: pointer; padding: 0; font-weight: 700;
-    }
     .input {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg-input); color: var(--text); font-size: 14px; margin-bottom: 10px;
@@ -156,22 +120,8 @@
       padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
       background: rgba(79, 70, 229, 0.12); color: var(--text); font-size: 12px; cursor: pointer;
     }
-    .spec-box {
-      padding: 14px; border-radius: 12px; background: var(--bg-input);
-      border: 1px solid var(--border); margin-top: 12px;
-    }
-    .spec-svg {
-      width: 100%; height: auto; display: block; border-radius: 10px;
-      background: var(--spec-bg); border: 1px solid var(--border); margin: 8px 0 10px;
-    }
-    .struct-card {
-      background: #ffffff; border-radius: 14px; padding: 12px; text-align: center;
-      border: 1px solid var(--border); min-height: 210px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-    .struct-card img { max-width: 235px; max-height: 185px; object-fit: contain; display: block; cursor: zoom-in; }
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
       z-index: 999; place-items: center; padding: 16px;
     }
     .modal-bg.open { display: grid; }
@@ -194,9 +144,8 @@
       <div class="nav-label">MENU UTAMA</div>
       <button class="nav-btn active" data-tab="tab-1">🔬 1. Identifikasi Spektra</button>
       <button class="nav-btn" data-tab="tab-2">⚗️ 2. Sintesis & Retro (AI)</button>
-      <button class="nav-btn" data-tab="tab-3">📚 3. Modul Spektra</button>
+      <button class="nav-btn" data-tab="tab-3">📚 3. Modul Spektra & Kuis</button>
       <button class="nav-btn" data-tab="tab-4">🧭 4. Modul Mekanisme</button>
-      <button class="nav-btn" data-tab="tab-5">🎯 5. Kuis Spektra (ISO)</button>
     </div>
     <div>
       <button id="theme-toggle-side" class="pill-btn" style="width:100%;">🌙 Dark Mode</button>
@@ -206,10 +155,8 @@
   <main class="main">
     <header class="topbar">
       <div>
-        <h1 style="margin:0;font-size:19px;">
-          SpectraLab ISO <span class="badge-ver">v3.3 Auto-Fallback</span>
-        </h1>
-        <div style="font-size:12.5px;color:var(--muted);">Platform Elusidasi Spektra, Struktur 2D, Sintesis & Retrosintesis</div>
+        <h1 style="margin:0;font-size:19px;">SpectraLab ISO</h1>
+        <div style="font-size:12.5px;color:var(--muted);">Platform Elusidasi Spektra, Sintesis & Retrosintesis Berbasis AI</div>
       </div>
       <div class="topbar-actions">
         <button id="theme-toggle-top" class="pill-btn">🌙 Dark Mode</button>
@@ -217,7 +164,7 @@
       </div>
     </header>
 
-    <!-- TAB 1: IDENTIFIKASI SPEKTRA -->
+    <!-- TAB 1: IDENTIFIKASI & PREDIKSI SPEKTRA -->
     <section id="tab-1" class="tab-pane active">
       <div class="grid-2">
         <div class="card">
@@ -227,58 +174,56 @@
           </div>
 
           <div id="pane-upload">
-            <label id="dropzone-box" class="dropzone" style="display:block;">
+            <label class="dropzone" style="display:block;">
               <input id="file-input" type="file" accept="image/*" multiple style="display:none;" />
               <div style="font-size:24px;margin-bottom:6px;">📤</div>
               <div style="font-weight:600;font-size:13.5px;">Klik atau seret foto spektra ke sini</div>
               <div id="file-status" style="font-size:12px;color:var(--muted);margin-top:4px;">FTIR, UV-Vis, EI-MS, ¹H / ¹³C NMR (PNG/JPG)</div>
             </label>
-            <div id="upload-preview-grid" class="preview-grid"></div>
-            <button id="btn-analyze-img" class="primary-btn" type="button">🔬 Identifikasi & Gambar 5 Spektra</button>
+            <button id="btn-analyze-img" class="primary-btn" type="button">🔬 Identifikasi & Analisis Spektra</button>
           </div>
 
           <div id="pane-search" style="display:none;">
             <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">
-              Ketik nama IUPAC atau dagang (contoh: <em>5-alfa-kolestana</em>, <em>Fenol</em>, <em>Aspirin</em>, <em>Metamfetamin</em>).
+              Ketik nama IUPAC atau dagang (contoh: <em>5-alfa-kolestana</em>, <em>Fenol</em>, <em>Aspirin</em>).
             </div>
             <input id="search-input" class="input" type="text" placeholder="Ketik nama senyawa (misal: cholestane)..." />
-            <button id="btn-search-name" class="primary-btn" type="button">🔍 Tampilkan Struktur 2D & 5 Spektra</button>
+            <button id="btn-search-name" class="primary-btn" type="button">🔍 Tampilkan 5 Spektra Senyawa</button>
 
             <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--border);">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                 <span style="font-size:11.5px;font-weight:600;color:var(--muted);">Riwayat Pencarian (Tanpa Kuota API):</span>
-                <button id="btn-clear-hist" type="button" style="background:none;border:none;color:#ef4444;font-size:11.5px;cursor:pointer;">Hapus</button>
+                <button id="btn-clear-hist" type="button" style="background:none;border:none;color:#f87171;font-size:11.5px;cursor:pointer;">Hapus</button>
               </div>
               <div id="history-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
             </div>
           </div>
         </div>
 
-        <div id="tab1-output" class="card" style="min-height:320px;">
-          <div style="text-align:center;padding:48px 16px;color:var(--muted);">
-            <div style="font-size:38px;margin-bottom:10px;">🧪</div>
-            <h3 style="margin:0 0 8px;color:var(--text);">Siap Merender Struktur 2D & 5 Grafik Spektra</h3>
+        <div id="tab1-output" class="card" style="min-height:280px;">
+          <div style="text-align:center;padding:40px 16px;color:var(--muted);">
+            <div style="font-size:34px;margin-bottom:10px;">🧪</div>
+            <h3 style="margin:0 0 8px;color:var(--text);">Siap Menganalisis Spektra</h3>
             <p style="margin:0;font-size:13px;line-height:1.6;">
-              Unggah foto spektra atau pilih <strong>Cari Senyawa</strong>. Sistem otomatis menggunakan model AI tertinggi yang tersedia dan beralih ke model cadangan jika terkena limit kuota (429).
+              Unggah foto spektra untuk elusidasi struktur, atau pilih <strong>Cari Senyawa</strong> untuk memprediksi 5 profil spektra (UV-Vis eksitasi, FTIR, EI-MS pembelahan α/β, ¹H & ¹³C NMR).
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2, 3, 4, 5 -->
+    <!-- TAB 2, 3, 4: TERISOLASI -->
     <section id="tab-2" class="tab-pane"><div id="tab-2-root" class="card">Memuat modul Sintesis & Retrosintesis...</div></section>
-    <section id="tab-3" class="tab-pane"><div id="tab-3-root" class="card">Memuat Modul Spektra (8 Senyawa + Grafik Visual)...</div></section>
+    <section id="tab-3" class="tab-pane"><div id="tab-3-root" class="card">Memuat Modul Edukasi 8 Spektra & Latihan Soal...</div></section>
     <section id="tab-4" class="tab-pane"><div id="tab-4-root" class="card">Memuat Modul Mekanisme Reaksi...</div></section>
-    <section id="tab-5" class="tab-pane"><div id="tab-5-root" class="card">Memuat Kuis Spektra (ISO)...</div></section>
   </main>
 
-  <!-- MODAL API KEY -->
+  <!-- MODAL API KEY TERPADU -->
   <div id="key-modal" class="modal-bg">
     <div class="modal">
       <h3 style="margin:0 0 6px;">🔑 Pengaturan API Key AI (Terpadu)</h3>
       <p style="margin:0 0 14px;font-size:12.5px;color:var(--muted);">
-        Disimpan lokal di browser Anda dan otomatis memakai <em>auto-fallback</em> dari model tertinggi ke model cadangan (Pro → Flash → Flash-Lite).
+        Disimpan lokal di browser Anda dan otomatis dipakai oleh seluruh fitur (Unggah Foto, Cari Senyawa, dan Sintesis).
       </p>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Penyedia AI:</label>
       <select id="provider-select" class="input">
@@ -287,334 +232,75 @@
       </select>
       <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">API Key:</label>
       <input id="api-key-input" class="input" type="password" placeholder="AIzaSy... atau sk-..." />
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+      <div id="key-test-status" style="font-size:12px;margin-bottom:10px;min-height:18px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button id="test-key-btn" class="pill-btn" type="button">⚡ Tes Koneksi</button>
         <button id="close-key-modal" class="pill-btn" type="button">Batal</button>
         <button id="save-key-btn" class="primary-btn" style="width:auto;" type="button">Simpan Kunci</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL ZOOM GAMBAR -->
-  <div id="zoom-modal" class="modal-bg" onclick="this.classList.remove('open')">
-    <div style="background:#fff;padding:12px;border-radius:14px;max-width:90vw;max-height:90vh;text-align:center;" onclick="event.stopPropagation()">
-      <img id="zoom-img" src="" alt="Preview" style="max-width:85vw;max-height:78vh;object-fit:contain;display:block;border-radius:8px;" />
-      <button type="button" onclick="document.getElementById('zoom-modal').classList.remove('open')" style="margin-top:10px;padding:6px 16px;border-radius:8px;border:none;background:#0f172a;color:#fff;cursor:pointer;font-weight:600;">Tutup</button>
-    </div>
-  </div>
-
   <script>
-    function openZoom(src) {
-      document.getElementById('zoom-img').src = src;
-      document.getElementById('zoom-modal').classList.add('open');
-    }
-
-    function parseNum(val, fallback = 0) {
-      if (typeof val === 'number' && Number.isFinite(val)) return val;
-      const m = String(val ?? '').match(/[\d]+(\.[\d]+)?/);
-      return m ? parseFloat(m[0]) : fallback;
-    }
-
-    function calcDBE(formula, fallbackDbe) {
-      if (!formula || typeof formula !== 'string') return fallbackDbe ?? '-';
-      const counts = {};
-      const re = /([A-Z][a-z]?)(\d*)/g;
-      let m;
-      while ((m = re.exec(formula)) !== null) {
-        counts[m[1]] = (counts[m[1]] || 0) + (m[2] ? parseInt(m[2], 10) : 1);
-      }
-      if (!counts.C) return fallbackDbe ?? '-';
-      const C = counts.C || 0, H = counts.H || 0, N = counts.N || 0;
-      const X = (counts.F || 0) + (counts.Cl || 0) + (counts.Br || 0) + (counts.I || 0);
-      const dbe = C - (H + X) / 2 + N / 2 + 1;
-      return Number.isFinite(dbe) ? dbe : (fallbackDbe ?? '-');
-    }
-
-    // === ENGINE GRAFIK SPEKTRA ADAPTIF (LIGHT & DARK MODE) ===
-    const SpectraCharts = {
-      drawUvSvg(peaks = []) {
-        const W = 560, H = 148, padL = 40, padR = 16, padT = 18, padB = 26;
-        const xMin = 190, xMax = 400;
-        const toX = nm => padL + ((Math.max(xMin, Math.min(xMax, nm)) - xMin) / (xMax - xMin)) * (W - padL - padR);
-        const valid = (Array.isArray(peaks) ? peaks : [])
-          .map(p => ({ lambda: parseNum(p.lambda), abs: parseNum(p.abs, 0.72) }))
-          .filter(p => p.lambda >= 190 && p.lambda <= 400);
-
-        const pts = [];
-        for (let nm = xMin; nm <= xMax; nm += 2) {
-          let y = 0.04;
-          valid.forEach(p => { y += Math.min(0.92, p.abs) * Math.exp(-Math.pow((nm - p.lambda) / 14, 2)); });
-          const py = H - padB - Math.min(1, y) * (H - padT - padB);
-          pts.push(`${toX(nm).toFixed(1)},${py.toFixed(1)}`);
-        }
-        const grid = [0.25, 0.5, 0.75].map(g => {
-          const gy = H - padB - g * (H - padT - padB);
-          return `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="var(--spec-grid)" stroke-dasharray="3,3"/>`;
-        }).join('');
-        const labels = valid.length
-          ? valid.slice(0, 4).map(p => {
-              const x = toX(p.lambda);
-              return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="var(--col-uv)" stroke-dasharray="3,3" stroke-opacity="0.45"/>
-                      <text x="${x}" y="${padT+9}" text-anchor="middle" fill="var(--col-uv)" font-size="9.5" font-weight="bold">${p.lambda} nm</text>`;
-            }).join('')
-          : `<text x="${(W+padL)/2}" y="${H/2 - 6}" text-anchor="middle" fill="var(--spec-tick)" font-size="10.5">Baseline Datar (Tidak ada kromofor terkonjugasi &gt; 200 nm; eksitasi σ → σ*)</text>`;
-        const ticks = [200, 250, 300, 350, 400].map(t => `<text x="${toX(t)}" y="${H-7}" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">${t} nm</text>`).join('');
-
-        return `<svg viewBox="0 0 ${W} ${H}" class="spec-svg">
-          ${grid}
-          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          <polyline fill="none" stroke="var(--col-uv)" stroke-width="2.2" points="${pts.join(' ')}"/>
-          ${labels}${ticks}
-          <text x="13" y="${H/2}" transform="rotate(-90 13 ${H/2})" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">Abs</text>
-        </svg>`;
-      },
-
-      drawFtirSvg(peaks = []) {
-        const W = 560, H = 152, padL = 40, padR = 16, padT = 16, padB = 26;
-        const toX = wn => padL + ((4000 - Math.max(400, Math.min(4000, wn))) / 3600) * (W - padL - padR);
-        const valid = (Array.isArray(peaks) ? peaks : []).map(p => ({ wn: parseNum(p.wn), trans: parseNum(p.trans, 22) })).filter(p => p.wn >= 400 && p.wn <= 4000);
-        const pts = [];
-        for (let wn = 4000; wn >= 400; wn -= 12) {
-          let trans = 94;
-          valid.forEach(p => {
-            const depth = Math.max(25, 94 - p.trans);
-            const width = p.wn > 2600 ? 95 : 42;
-            trans -= depth * Math.exp(-Math.pow((wn - p.wn) / width, 2));
-          });
-          const py = padT + ((100 - Math.max(6, trans)) / 100) * (H - padT - padB);
-          pts.push(`${toX(wn).toFixed(1)},${py.toFixed(1)}`);
-        }
-        const grid = [25, 50, 75].map(g => {
-          const gy = padT + ((100 - g) / 100) * (H - padT - padB);
-          return `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="var(--spec-grid)" stroke-dasharray="3,3"/>`;
-        }).join('');
-        const labels = valid.slice(0, 6).map(p =>
-          `<text x="${toX(p.wn)}" y="${H-padB-4}" text-anchor="middle" fill="var(--col-ir)" font-size="8.8" font-weight="bold">${p.wn}</text>`
-        ).join('');
-        const ticks = [4000, 3000, 2000, 1500, 1000, 500].map(t => `<text x="${toX(t)}" y="${H-7}" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">${t}</text>`).join('');
-        return `<svg viewBox="0 0 ${W} ${H}" class="spec-svg">
-          ${grid}
-          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          <polyline fill="none" stroke="var(--col-ir)" stroke-width="2" points="${pts.join(' ')}"/>
-          ${labels}${ticks}
-          <text x="13" y="${H/2}" transform="rotate(-90 13 ${H/2})" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">%T</text>
-        </svg>`;
-      },
-
-      drawMsSvg(peaks = []) {
-        const W = 560, H = 160, padL = 40, padR = 22, padT = 22, padB = 26;
-        const valid = (Array.isArray(peaks) ? peaks : []).map(p => ({ mz: parseNum(p.mz), rel: parseNum(p.rel, 45) })).filter(p => p.mz > 0);
-        const maxMz = Math.max(100, ...valid.map(p => p.mz)) * 1.1;
-        const toX = mz => padL + (mz / maxMz) * (W - padL - padR);
-        const grid = [25, 50, 75, 100].map(g => {
-          const gy = H - padB - (g / 100) * (H - padT - padB);
-          return `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="var(--spec-grid)" stroke-dasharray="3,3"/>`;
-        }).join('');
-        const bars = valid.map(p => {
-          const rel = Math.min(100, Math.max(6, p.rel));
-          const x = toX(p.mz), y = H - padB - (rel / 100) * (H - padT - padB);
-          const col = rel >= 95 ? 'var(--col-ms-base)' : 'var(--col-ms)';
-          return `<line x1="${x}" y1="${H-padB}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="3"/>
-                  <text x="${x}" y="${y-5}" text-anchor="middle" fill="${col}" font-size="8.8" font-weight="bold">${p.mz}</text>`;
-        }).join('');
-        const step = Math.max(20, Math.ceil(maxMz / 6 / 10) * 10);
-        let ticks = '';
-        for (let t = 0; t <= maxMz; t += step) {
-          ticks += `<text x="${toX(t)}" y="${H-7}" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">${t}</text>`;
-        }
-        return `<svg viewBox="0 0 ${W} ${H}" class="spec-svg">
-          ${grid}
-          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          ${bars}${ticks}
-          <text x="13" y="${H/2}" transform="rotate(-90 13 ${H/2})" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">Rel %</text>
-        </svg>`;
-      },
-
-      drawNmrSvg(peaks = [], maxPpm = 12, colorVar = 'var(--col-hnmr)') {
-        const W = 560, H = 138, padL = 24, padR = 18, padT = 20, padB = 26;
-        const valid = (Array.isArray(peaks) ? peaks : []).map(p => ({ ppm: parseNum(p.ppm), int: parseNum(p.int, 2) }));
-        const toX = ppm => padL + ((maxPpm - Math.max(0, Math.min(maxPpm, ppm))) / maxPpm) * (W - padL - padR);
-        const bars = valid.map(p => {
-          const h = Math.min(88, Math.max(28, p.int * 14));
-          const x = toX(p.ppm), y = H - padB - (h / 100) * (H - padT - padB);
-          return `<line x1="${x}" y1="${H-padB}" x2="${x}" y2="${y}" stroke="${colorVar}" stroke-width="2.5"/>
-                  <text x="${x}" y="${y-5}" text-anchor="middle" fill="${colorVar}" font-size="8.8" font-weight="bold">${p.ppm}</text>`;
-        }).join('');
-        const step = maxPpm > 50 ? 40 : 2;
-        let ticks = '';
-        for (let t = maxPpm; t >= 0; t -= step) {
-          ticks += `<text x="${toX(t)}" y="${H-7}" text-anchor="middle" fill="var(--spec-tick)" font-size="9.5">${t} ppm</text>`;
-        }
-        return `<svg viewBox="0 0 ${W} ${H}" class="spec-svg">
-          <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="var(--spec-axis)" stroke-width="1.2"/>
-          ${bars}${ticks}
-        </svg>`;
-      },
-
-      bindStructureImage(imgId, canvasId, engName, smiles) {
-        const imgEl = document.getElementById(imgId);
-        const cvsEl = document.getElementById(canvasId);
-        if (!imgEl || !cvsEl) return;
-        const pubchemSmiles = smiles
-          ? `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/smiles/${encodeURIComponent(smiles)}/PNG?image_size=420x420`
-          : '';
-        let triedSmiles = false;
-        imgEl.onclick = () => openZoom(imgEl.src);
-        imgEl.onerror = () => {
-          if (!triedSmiles && pubchemSmiles) {
-            triedSmiles = true;
-            imgEl.src = pubchemSmiles;
-          } else {
-            imgEl.style.display = 'none';
-            cvsEl.style.display = 'block';
-            if (window.SmilesDrawer && smiles) {
-              try {
-                const drawer = new SmilesDrawer.Drawer({ width: 235, height: 185 });
-                SmilesDrawer.parse(smiles, tree => drawer.draw(tree, canvasId, 'light', false));
-              } catch {}
-            }
-          }
-        };
-      }
-    };
-
-    // === OTAK AI TERPUSAT DENGAN WATERFALL OTOMATIS (PRO -> FLASH -> LITE -> CADANGAN) ===
     window.SpectraLab = {
       KEY_STORAGE: 'spectralab_v2_apikey',
       PROV_STORAGE: 'spectralab_v2_provider',
-      HIST_STORAGE: 'spectralab_v31_history',
-      Charts: SpectraCharts,
-      calcDBE,
-      parseNum,
-      openZoom,
-      lastUsedModel: '',
+      HIST_STORAGE: 'spectralab_v2_history',
 
       getApiKey() { return (localStorage.getItem(this.KEY_STORAGE) || '').trim(); },
       getProvider() { return localStorage.getItem(this.PROV_STORAGE) || 'gemini'; },
 
-      rankGeminiModel(name) {
-        const n = name.toLowerCase();
-        const verMatch = n.match(/(?:gemini|gemma)-(\d+(?:\.\d+)?)/);
-        const ver = verMatch ? parseFloat(verMatch[1]) : 1.0;
-        const isAlias = n.includes('latest');
-        const isLite = n.includes('lite') || n.includes('8b');
-        const isPro = n.includes('pro') && !n.includes('flash');
-        const isFlash = n.includes('flash') && !isLite;
-        const isGemma = n.startsWith('gemma');
-
-        // Semakin tinggi skor, semakin dulu dicoba (Model tertinggi -> Flash -> Flash-Lite -> Alias -> Gemma)
-        if (isGemma) return 100 + ver;
-        if (isAlias) return 200 + ver;
-        if (isLite) return 300 + ver * 10;
-        if (isFlash) return 400 + ver * 10;
-        if (isPro) return 500 + ver * 10;
-        return 250 + ver;
-      },
-
-      async discoverGeminiModels(apiKey, hasImages = false) {
-        const hardcodedFallback = [
-          'gemini-2.5-pro',
-          'gemini-2.5-flash',
-          'gemini-2.5-flash-lite',
-          'gemini-2.0-flash',
-          'gemini-2.0-flash-lite',
-          'gemini-1.5-pro',
-          'gemini-1.5-flash',
-          'gemini-1.5-flash-8b'
-        ];
-        const skipRe = /(embedding|imagen|veo|tts|audio|live|aqa|robotics|computer-use|deep-research|lyria|learnlm)/i;
-
+      async discoverGeminiModels(apiKey) {
+        const fallback = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-          if (!r.ok) return hardcodedFallback;
+          if (!r.ok) return fallback;
           const d = await r.json();
-          const available = (d.models || [])
+          const list = (d.models || [])
             .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-            .map(m => m.name.replace(/^models\//, ''))
-            .filter(n => !skipRe.test(n))
-            .filter(n => (!hasImages ? true : !n.toLowerCase().startsWith('gemma')));
-
-          // Urutkan dari model tertinggi -> standar -> lite (kuota terpisah) -> cadangan
-          available.sort((a, b) => this.rankGeminiModel(b) - this.rankGeminiModel(a));
-
-          // Gabungkan hasil dinamis + cadangan tanpa duplikat
-          return [...new Set([...available, ...hardcodedFallback])];
-        } catch {
-          return hardcodedFallback;
-        }
+            .map(m => m.name.replace(/^models\//, ''));
+          const flash = list.filter(n => n.toLowerCase().includes('flash'));
+          return [...new Set([...flash, ...fallback])];
+        } catch { return fallback; }
       },
 
-      async callAI(promptText, base64Images = []) {
-        const apiKey = this.getApiKey();
-        const provider = this.getProvider();
+      async callAI(promptText, base64Images = [], customKey = null, customProv = null) {
+        const apiKey = (customKey ?? this.getApiKey()).trim();
+        const provider = customProv ?? this.getProvider();
         if (!apiKey) throw new Error('API Key belum diatur. Klik tombol "Atur API Key AI" di pojok kanan atas.');
 
         if (provider === 'gemini' || apiKey.startsWith('AIza')) {
-          const hasImages = base64Images.length > 0;
-          const models = await this.discoverGeminiModels(apiKey, hasImages);
+          const models = await this.discoverGeminiModels(apiKey);
           const parts = [{ text: promptText }];
           base64Images.forEach(img => parts.push({ inline_data: { mime_type: img.mime, data: img.data } }));
-
-          const tried = [];
-          // Coba hingga 12 model berbeda (Pro -> Flash -> Flash-Lite -> cadangan lain)
-          for (const m of models.slice(0, 12)) {
-            try {
-              const res = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-                {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
-                }
-              );
-
-              if (res.ok) {
-                const data = await res.json();
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (text.trim()) {
-                  this.lastUsedModel = m;
-                  return text;
-                }
-                tried.push(`${m} (respons kosong)`);
-                continue;
-              }
-
-              if (res.status === 401 || res.status === 403) {
-                throw new Error(`API Key ditolak oleh Google Gemini (HTTP ${res.status}). Periksa kembali kunci Anda di Google AI Studio.`);
-              }
-
-              // 429 (limit kuota), 404 (tidak ada), 503 (sibuk), 400 -> langsung lanjut ke model berikutnya
-              tried.push(`${m} (${res.status})`);
-            } catch (netErr) {
-              if (netErr.message.includes('API Key ditolak')) throw netErr;
-              tried.push(`${m} (err)`);
-            }
-          }
-
-          throw new Error(
-            `Semua model Gemini pada API Key ini sedang penuh/limit (429) atau tidak merespons. Tunggu 30–60 detik lalu coba lagi, atau ganti API Key baru. [Dicoba: ${tried.slice(0, 6).join(', ')}]`
-          );
-        } else {
-          const openaiModels = ['gpt-4o', 'gpt-4o-mini'];
-          const content = [{ type: 'text', text: promptText }];
-          base64Images.forEach(img => content.push({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.data}` } }));
           let lastErr = '';
-          for (const om of openaiModels) {
-            const res = await fetch('https://api.openai.com/v1/chat/completions', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-              body: JSON.stringify({ model: om, temperature: 0.1, messages: [{ role: 'user', content }] })
-            });
+          for (const m of models.slice(0, 5)) {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.15 } })
+              }
+            );
             if (res.ok) {
               const data = await res.json();
-              this.lastUsedModel = om;
-              return data.choices[0].message.content;
+              return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
             }
-            lastErr = `${om} (${res.status})`;
+            lastErr = `${m} (${res.status})`;
           }
-          throw new Error(`OpenAI gagal merespons (${lastErr}).`);
+          throw new Error(`Gemini API gagal merespons (${lastErr}). Pastikan API Key aktif.`);
+        } else {
+          const content = [{ type: 'text', text: promptText }];
+          base64Images.forEach(img => content.push({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.data}` } }));
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.15, messages: [{ role: 'user', content }] })
+          });
+          if (!res.ok) throw new Error(`OpenAI API error (${res.status}).`);
+          const data = await res.json();
+          return data.choices[0].message.content;
         }
       },
 
@@ -626,7 +312,7 @@
       }
     };
 
-    // === NAVIGASI, TEMA & MODAL ===
+    // Navigasi Tab
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -636,6 +322,7 @@
       });
     });
 
+    // Tema Dark/Light
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('spectralab_theme', theme);
@@ -643,13 +330,16 @@
       document.getElementById('theme-toggle-top').textContent = label;
       document.getElementById('theme-toggle-side').textContent = label;
     }
-    applyTheme(localStorage.getItem('spectralab_theme') || 'dark');
+    applyTheme(localStorage.getItem('spectralab_theme') === 'light' ? 'light' : 'dark');
     const toggleTheme = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     document.getElementById('theme-toggle-top').addEventListener('click', toggleTheme);
     document.getElementById('theme-toggle-side').addEventListener('click', toggleTheme);
 
+    // Modal API Key + Tes Koneksi
     const modal = document.getElementById('key-modal');
     const keyBtn = document.getElementById('open-key-modal');
+    const testStatus = document.getElementById('key-test-status');
+
     function refreshKeyBadge() {
       const k = SpectraLab.getApiKey();
       const p = SpectraLab.getProvider() === 'openai' ? 'OpenAI' : 'Google Gemini';
@@ -661,6 +351,7 @@
     keyBtn.addEventListener('click', () => {
       document.getElementById('api-key-input').value = SpectraLab.getApiKey();
       document.getElementById('provider-select').value = SpectraLab.getProvider();
+      testStatus.textContent = '';
       modal.classList.add('open');
     });
     document.getElementById('close-key-modal').addEventListener('click', () => modal.classList.remove('open'));
@@ -670,7 +361,22 @@
       refreshKeyBadge();
       modal.classList.remove('open');
     });
+    document.getElementById('test-key-btn').addEventListener('click', async () => {
+      const k = document.getElementById('api-key-input').value.trim();
+      const p = document.getElementById('provider-select').value;
+      testStatus.style.color = 'var(--muted)';
+      testStatus.textContent = '⏳ Menguji koneksi...';
+      try {
+        await SpectraLab.callAI('Balas singkat: OK', [], k, p);
+        testStatus.style.color = '#34d399';
+        testStatus.textContent = '✅ Koneksi berhasil! Klik Simpan Kunci.';
+      } catch (e) {
+        testStatus.style.color = '#fca5a5';
+        testStatus.textContent = `❌ ${e.message}`;
+      }
+    });
 
+    // Switch Upload / Search di Tab 1
     const btnModeUp = document.getElementById('mode-upload');
     const btnModeSr = document.getElementById('mode-search');
     btnModeUp.addEventListener('click', () => {
@@ -684,130 +390,52 @@
       document.getElementById('pane-search').style.display = 'block';
     });
 
-    // === NORMALISASI & RENDER LAPORAN TAB 1 ===
-    function normFtir(list) {
-      return (Array.isArray(list) ? list : []).map(it =>
-        typeof it === 'string'
-          ? { wn: parseNum(it), trans: 22, group: '', note: it }
-          : { wn: parseNum(it.wn), trans: parseNum(it.trans, 22), group: it.group || '', note: it.note || '' }
-      ).filter(p => p.wn >= 400 && p.wn <= 4000);
-    }
-    function normMs(list) {
-      return (Array.isArray(list) ? list : []).map(it =>
-        typeof it === 'string'
-          ? { mz: parseNum(it), rel: /base\s*peak/i.test(it) ? 100 : 50, ion: '', note: it }
-          : { mz: parseNum(it.mz), rel: parseNum(it.rel, 45), ion: it.ion || '', note: it.note || '' }
-      ).filter(p => p.mz > 0);
-    }
-    function normNmr(list) {
-      return (Array.isArray(list) ? list : []).map(it =>
-        typeof it === 'string'
-          ? { ppm: parseNum(it), int: 2, mult: '-', note: it }
-          : { ppm: parseNum(it.ppm), rawPpm: it.ppm, int: parseNum(it.int, 2), mult: it.mult || '-', note: it.note || '' }
-      );
-    }
-
-    function renderSpectraReport(data, modelUsed = '') {
+    function renderSpectraReport(data) {
       const out = document.getElementById('tab1-output');
-      const engName = data.english_name || data.name || '';
-      const nist = `https://webbook.nist.gov/cgi/cbook.cgi?Name=${encodeURIComponent(engName || data.iupac)}&Units=SI`;
-      const pubchem = `https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(engName || data.iupac)}`;
-      const exactDbe = calcDBE(data.formula, data.dbe);
-
-      const uvPeaks = Array.isArray(data.uv?.peaks) ? data.uv.peaks : [];
-      const ftirPeaks = normFtir(data.ftir);
-      const msPeaks = normMs(data.ms);
-      const hnmrPeaks = normNmr(data.hnmr);
-      const cnmrPeaks = normNmr(data.cnmr);
-      const pubchemNameImg = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(engName)}/PNG?image_size=420x420`;
-
-      const modelTag = modelUsed
-        ? `<span class="chip" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);color:#10b981;cursor:default;">⚡ ${modelUsed}</span>`
-        : '';
-
-      const observedBox = Array.isArray(data.observed_from_image) && data.observed_from_image.length
-        ? `<div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.35);font-size:12.5px;">
-             <strong style="color:#10b981;">🔎 Bukti Puncak yang Terbaca Langsung dari Foto Unggahan:</strong>
-             <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55;">
-               ${data.observed_from_image.map(x => `<li>${x}</li>`).join('')}
-             </ul>
-           </div>`
-        : '';
-
+      const nist = `https://webbook.nist.gov/cgi/cbook.cgi?Name=${encodeURIComponent(data.name || data.iupac)}&Units=SI`;
+      const pubchem = `https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(data.name || data.iupac)}`;
       out.innerHTML = `
-        <div class="struct-header">
-          <div class="struct-card">
-            <img id="tab1-struct-img" src="${pubchemNameImg}" alt="Struktur 2D ${data.name || ''}" title="Klik untuk memperbesar" />
-            <canvas id="tab1-smiles-canvas" width="235" height="185" style="display:none;"></canvas>
-            <div style="color:#0f172a;font-size:11.5px;font-weight:700;margin-top:6px;">Struktur 2D (${data.formula || '-'}) • Klik untuk perbesar</div>
-          </div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
           <div>
-            <h2 style="margin:0 0 6px;font-size:21px;">${data.name || '-'}</h2>
-            <div style="font-size:13px;color:var(--muted);line-height:1.6;">
-              <strong>IUPAC:</strong> ${data.iupac || '-'}<br/>
-              <strong>Rumus Molekul:</strong> ${data.formula || '-'} • <strong>Mr:</strong> ${data.mw || '-'} g/mol • <strong>DBE:</strong> ${exactDbe}
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-              <a href="${nist}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">Verifikasi NIST WebBook ↗</a>
-              <a href="${pubchem}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">Cek PubChem ↗</a>
-              ${modelTag}
-            </div>
+            <h2 style="margin:0 0 4px;font-size:19px;">${data.name} <span style="font-size:13px;color:var(--muted);">(${data.formula || '-'})</span></h2>
+            <div style="font-size:12.5px;color:var(--muted);">IUPAC: ${data.iupac || '-'} • Mr: <strong>${data.mw || '-'} g/mol</strong> • DBE: <strong>${data.dbe ?? '-'}</strong></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <a href="${nist}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">NIST WebBook ↗</a>
+            <a href="${pubchem}" target="_blank" rel="noopener" class="chip" style="text-decoration:none;">PubChem ↗</a>
           </div>
         </div>
-
-        ${observedBox}
-
-        <div class="spec-box">
-          <h4 style="margin:0;color:var(--col-uv);">1. Spektrum UV-Vis (Eksitasi Elektronik)</h4>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">${data.uv?.summary || '-'}</div>
-          ${SpectraCharts.drawUvSvg(uvPeaks)}
-          <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">
-            ${uvPeaks.map(p => `<li><strong>${p.lambda} nm</strong> (${p.transition || '-'}) — ${p.note || ''}</li>`).join('') || '<li>Tidak ada puncak serapan kromofor di atas 200 nm (eksitasi σ → σ* di area Vacuum UV).</li>'}
-          </ul>
-        </div>
-
-        <div class="spec-box">
-          <h4 style="margin:0;color:var(--col-ir);">2. Spektrum FTIR (Transmitansi 4000 → 400 cm⁻¹)</h4>
-          ${SpectraCharts.drawFtirSvg(ftirPeaks)}
-          <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">
-            ${ftirPeaks.map(p => `<li><strong>${p.wn} cm⁻¹</strong> ${p.group ? `(${p.group})` : ''} — ${p.note}</li>`).join('')}
-          </ul>
-        </div>
-
-        <div class="spec-box">
-          <h4 style="margin:0;color:var(--col-ms);">3. Spektrum Massa EI-MS (Ion Molekul, Base Peak & Pembelahan α/β)</h4>
-          ${SpectraCharts.drawMsSvg(msPeaks)}
-          <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">
-            ${msPeaks.map(p => `<li><strong>m/z ${p.mz}</strong> (${p.rel}%${p.ion ? ` — ${p.ion}` : ''}): ${p.note}</li>`).join('')}
-          </ul>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
-          <div class="spec-box">
-            <h4 style="margin:0;color:var(--col-hnmr);">4. Spektrum ¹H NMR (12 → 0 ppm)</h4>
-            ${SpectraCharts.drawNmrSvg(hnmrPeaks, 12, 'var(--col-hnmr)')}
-            <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">
-              ${hnmrPeaks.map(p => `<li><strong>δ ${p.rawPpm ?? p.ppm} ppm</strong> (${p.mult}, ${p.int}H) — ${p.note}</li>`).join('')}
-            </ul>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;">
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+            <h4 style="margin:0 0 6px;color:#38bdf8;">1. UV-Vis (Eksitasi Elektronik)</h4>
+            <div style="font-size:12.5px;line-height:1.5;">${data.uv_summary || '-'}</div>
           </div>
-          <div class="spec-box">
-            <h4 style="margin:0;color:var(--col-cnmr);">5. Spektrum ¹³C NMR (220 → 0 ppm)</h4>
-            ${SpectraCharts.drawNmrSvg(cnmrPeaks, 220, 'var(--col-cnmr)')}
-            <ul style="margin:0;padding-left:16px;font-size:12px;line-height:1.55;">
-              ${cnmrPeaks.map(p => `<li><strong>δ ${p.rawPpm ?? p.ppm} ppm</strong> — ${p.note}</li>`).join('')}
-            </ul>
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+            <h4 style="margin:0 0 6px;color:#a78bfa;">2. FTIR (Vibrasi Gugus Fungsi)</h4>
+            <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.5;">${(data.ftir || []).map(x => `<li>${x}</li>`).join('') || '<li>-</li>'}</ul>
           </div>
         </div>
-
+        <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);margin-top:12px;">
+          <h4 style="margin:0 0 8px;color:#60a5fa;">3. EI-MS (Ion Molekul, Pembelahan α/β & Fragmentasi Utama)</h4>
+          <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.6;">${(data.ms || []).map(x => `<li>${x}</li>`).join('') || '<li>-</li>'}</ul>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px;">
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+            <h4 style="margin:0 0 6px;color:#34d399;">4. ¹H NMR</h4>
+            <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.5;">${(data.hnmr || []).map(x => `<li>${x}</li>`).join('') || '<li>-</li>'}</ul>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+            <h4 style="margin:0 0 6px;color:#fbbf24;">5. ¹³C NMR</h4>
+            <ul style="margin:0;padding-left:16px;font-size:12.5px;line-height:1.5;">${(data.cnmr || []).map(x => `<li>${x}</li>`).join('') || '<li>-</li>'}</ul>
+          </div>
+        </div>
         <div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(79,70,229,0.12);border-left:4px solid var(--accent);font-size:13px;">
           <strong>Kesimpulan Ilmiah:</strong> ${data.conclusion || '-'}
         </div>
       `;
-
-      SpectraCharts.bindStructureImage('tab1-struct-img', 'tab1-smiles-canvas', engName, data.smiles);
     }
 
-    // === RIWAYAT & PENCARIAN NAMA ===
+    // Riwayat & Search Nama Senyawa
     function getHist() { try { return JSON.parse(localStorage.getItem(SpectraLab.HIST_STORAGE) || '[]'); } catch { return []; } }
     function renderHist() {
       const box = document.getElementById('history-chips');
@@ -816,151 +444,75 @@
       box.innerHTML = list.map((it, i) => `<button class="chip" data-hi="${i}">🕒 ${it.q}</button>`).join('');
       box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         const item = getHist()[Number(b.dataset.hi)];
-        if (item) { document.getElementById('search-input').value = item.q; renderSpectraReport(item.data, 'Riwayat Lokal'); }
+        if (item) { document.getElementById('search-input').value = item.q; renderSpectraReport(item.data); }
       }));
     }
     renderHist();
     document.getElementById('btn-clear-hist').addEventListener('click', () => { localStorage.removeItem(SpectraLab.HIST_STORAGE); renderHist(); });
-
-    const NEUTRAL_JSON_SCHEMA = `Balas HANYA JSON valid tanpa backticks dengan format kunci persis berikut (isi sesuai senyawa sebenarnya, JANGAN menyalin contoh):
-{
-  "observed_from_image": ["Catat puncak persis yang terbaca dari foto jika ada, kosongkan [] jika pencarian teks"],
-  "name": "Nama senyawa dalam Bahasa Indonesia / Umum",
-  "english_name": "Standard English Chemical Name for PubChem (misal: Methamphetamine, Aspirin, 5alpha-cholestane)",
-  "iupac": "Nama IUPAC lengkap",
-  "formula": "Rumus molekul tanpa spasi",
-  "mw": 0,
-  "dbe": 0,
-  "smiles": "SMILES valid",
-  "uv": {
-    "summary": "Ringkasan eksitasi elektronik (pi->pi*, n->pi*, sigma->sigma*)",
-    "peaks": [{"lambda": 0, "abs": 0.7, "transition": "jenis eksitasi", "note": "penjelasan"}]
-  },
-  "ftir": [{"wn": 0, "trans": 20, "group": "gugus fungsi", "note": "mode vibrasi"}],
-  "ms": [{"mz": 0, "rel": 100, "ion": "rumus ion", "note": "mekanisme pembelahan alfa/beta/cincin"}],
-  "hnmr": [{"ppm": 0, "int": 1, "mult": "s/d/t/q/m", "note": "lingkungan proton"}],
-  "cnmr": [{"ppm": 0, "note": "lingkungan karbon"}],
-  "conclusion": "Kesimpulan ilmiah singkat"
-}`;
 
     async function runSearchByName() {
       const q = document.getElementById('search-input').value.trim();
       if (!q) return;
       const btn = document.getElementById('btn-search-name');
       const out = document.getElementById('tab1-output');
-      btn.disabled = true; btn.textContent = '⏳ Merender 2D & 5 Spektra...';
-      out.innerHTML = `<div style="padding:20px;">⏳ Mencari model AI terbaik & menyusun struktur 2D + 5 spektra untuk <strong>${q}</strong>...</div>`;
+      btn.disabled = true; btn.textContent = '⏳ Menganalisis...';
+      out.innerHTML = `<div style="padding:20px;">⏳ Menghitung profil 5 spektra, eksitasi elektronik & fragmentasi α/β untuk <strong>${q}</strong>...</div>`;
       try {
-        const prompt = `Anda pakar spektroskopi organik & toksikologi analitik (standar NIST / SDBS / Silverstein).
-Untuk keperluan edukasi identifikasi instrumen (bukan sintesis), berikan profil data spektroskopi LENGKAP & AKURAT untuk senyawa: "${q}".
-Wajib: isi english_name standar PubChem, SMILES valid, eksitasi UV-Vis, dan puncak diagnostik EI-MS lengkap dengan intensitas relatif (rel 1-100) termasuk pembelahan α/β (khusus 5-alfa-kolestana wajib sertakan M+ 372, 357, 329, 262, serta base peak steroid 217 [rel:100], 218, 149).
-${NEUTRAL_JSON_SCHEMA}`;
+        const prompt = `Anda pakar spektroskopi organik (NIST/Silverstein). Berikan profil 5 spektra LENGKAP & AKURAT untuk senyawa: "${q}".
+Wajib: sebutkan jenis eksitasi UV-Vis (pi->pi*, n->pi*, sigma->sigma*), dan untuk EI-MS wajib tampilkan M+, [M-15]+, pembelahan alfa/beta, serta puncak diagnostik utama (contoh 5-alfa-kolestana: M+ 372, 357, 329, 262, base peak steroid 217/218/149).
+Balas HANYA JSON valid:
+{"name":"","iupac":"","formula":"","mw":0,"dbe":0,"uv_summary":"","ftir":["puncak cm-1 & vibrasi"],"ms":["m/z & mekanisme pembelahan"],"hnmr":["ppm & lingkungan"],"cnmr":["ppm & karbon"],"conclusion":""}`;
         const raw = await SpectraLab.callAI(prompt);
         const data = SpectraLab.parseJSON(raw);
         const list = getHist().filter(x => x.q.toLowerCase() !== q.toLowerCase());
         list.unshift({ q, data });
         localStorage.setItem(SpectraLab.HIST_STORAGE, JSON.stringify(list.slice(0, 15)));
         renderHist();
-        renderSpectraReport(data, SpectraLab.lastUsedModel);
+        renderSpectraReport(data);
       } catch (err) {
-        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;line-height:1.5;">⚠️ ${err.message}</div>`;
+        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#fca5a5;">⚠️ ${err.message}</div>`;
       } finally {
-        btn.disabled = false; btn.textContent = '🔍 Tampilkan Struktur 2D & 5 Spektra';
+        btn.disabled = false; btn.textContent = '🔍 Tampilkan 5 Spektra Senyawa';
       }
     }
     document.getElementById('btn-search-name').addEventListener('click', runSearchByName);
     document.getElementById('search-input').addEventListener('keydown', e => { if (e.key === 'Enter') runSearchByName(); });
 
-    // === UNGGAH FOTO SPEKTRA + PREVIEW THUMBNAIL ===
-    let uploadedItems = [];
-
-    function renderUploadPreviews() {
-      const grid = document.getElementById('upload-preview-grid');
-      const status = document.getElementById('file-status');
-      if (!uploadedItems.length) {
-        grid.innerHTML = '';
-        status.textContent = 'FTIR, UV-Vis, EI-MS, ¹H / ¹³C NMR (PNG/JPG)';
-        return;
-      }
-      status.textContent = `${uploadedItems.length} foto spektra siap dianalisis (klik foto untuk perbesar)`;
-      grid.innerHTML = uploadedItems.map((it, idx) => `
-        <div class="preview-item">
-          <button type="button" class="preview-del" data-del="${idx}" title="Hapus">×</button>
-          <img src="${it.dataUrl}" alt="${it.file.name}" data-zoom="${idx}" />
-          <div class="preview-name">${it.file.name}</div>
-        </div>
-      `).join('');
-
-      grid.querySelectorAll('.preview-del').forEach(btn => {
-        btn.addEventListener('click', () => {
-          uploadedItems.splice(Number(btn.dataset.del), 1);
-          renderUploadPreviews();
-        });
-      });
-      grid.querySelectorAll('img[data-zoom]').forEach(img => {
-        img.addEventListener('click', () => openZoom(uploadedItems[Number(img.dataset.zoom)].dataUrl));
-      });
-    }
-
-    async function addFiles(fileList) {
-      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-      for (const f of files) {
-        const dataUrl = await new Promise((res, rej) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.onerror = rej;
-          r.readAsDataURL(f);
-        });
-        uploadedItems.push({ file: f, dataUrl, mime: f.type || 'image/png', base64: dataUrl.split(',')[1] });
-      }
-      renderUploadPreviews();
-    }
-
+    // Upload Foto Spektra
+    let selectedFiles = [];
     document.getElementById('file-input').addEventListener('change', e => {
-      addFiles(e.target.files);
-      e.target.value = '';
-    });
-
-    const dz = document.getElementById('dropzone-box');
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor = 'var(--accent-2)'; });
-    dz.addEventListener('dragleave', () => { dz.style.borderColor = ''; });
-    dz.addEventListener('drop', e => {
-      e.preventDefault();
-      dz.style.borderColor = '';
-      addFiles(e.dataTransfer.files);
+      selectedFiles = Array.from(e.target.files || []);
+      document.getElementById('file-status').textContent = selectedFiles.length
+        ? `${selectedFiles.length} gambar siap dianalisis`
+        : 'FTIR, UV-Vis, EI-MS, ¹H / ¹³C NMR (PNG/JPG)';
     });
 
     document.getElementById('btn-analyze-img').addEventListener('click', async () => {
-      if (!uploadedItems.length) return alert('Unggah minimal 1 foto spektra terlebih dahulu.');
+      if (!selectedFiles.length) return alert('Pilih minimal 1 foto spektra terlebih dahulu.');
       const btn = document.getElementById('btn-analyze-img');
       const out = document.getElementById('tab1-output');
-      btn.disabled = true; btn.textContent = '⏳ Membaca Puncak Foto...';
-      out.innerHTML = `<div style="padding:20px;">⏳ Mencari model vision terbaik & membaca puncak dari ${uploadedItems.length} foto spektra...</div>`;
+      btn.disabled = true; btn.textContent = '⏳ Mengidentifikasi...';
+      out.innerHTML = `<div style="padding:20px;">⏳ Membaca puncak spektra dari gambar...</div>`;
       try {
-        const imgs = uploadedItems.map(it => ({ mime: it.mime, data: it.base64 }));
-        const prompt = `Anda adalah ahli kimia analitik & toksikologi forensik (standar NIST / SDBS / Silverstein).
-TUGAS: Identifikasi senyawa SEBENARNYA dari gambar spektra terlampir untuk tujuan edukasi identifikasi analitik (bukan sintesis).
-
-PROSEDUR WAJIB SEBELUM MENENTUKAN NAMA SENYAWA:
-1. Baca dengan teliti angka pada sumbu X, puncak tertinggi (base peak 100%), ion molekul (M+), dan teks/judul jika tertera di gambar.
-2. Terapkan kaidah spektroskopi secara ketat:
-   - Pada EI-MS: cek Aturan Nitrogen (M+ ganjil = jumlah atom N ganjil; m/z 58 [CH3CH=NHCH3]+ + m/z 91 tropilium + m/z 134 [M-15]+ + M+ 149 adalah METAMFETAMIN; m/z 44 + m/z 91 adalah AMFETAMIN; m/z 180/182 pola Cl 3:1 adalah KETAMIN; m/z 194 & 109 adalah KAFEIN; m/z 120 & 138 adalah ASPIRIN).
-   - Pada FTIR: bedakan 1 pita N-H (~3320 cm⁻¹ amina sekunder) vs 2 pita N-H (amina primer) vs pita lebar O-H, pita C=O (~1650-1750 cm⁻¹), dan aromatik monosubstitusi (700 & 745 cm⁻¹).
-   - Pada ¹H/¹³C NMR: cocokkan geseran kimia (δ ppm), multiplisitas, dan integrasi proton.
-3. Tuliskan puncak-puncak persis yang Anda baca dari foto pada array "observed_from_image".
-4. Setelah cocok dengan bukti visual di foto, lengkapi data 5 spektra, english_name PubChem, dan SMILES valid senyawa tersebut.
-
-${NEUTRAL_JSON_SCHEMA}`;
+        const imgs = await Promise.all(selectedFiles.map(f => new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res({ mime: f.type || 'image/png', data: r.result.split(',')[1] });
+          r.onerror = rej;
+          r.readAsDataURL(f);
+        })));
+        const prompt = `Identifikasi senyawa dari gambar spektra terlampir secara ilmiah. Jelaskan eksitasi UV-Vis, vibrasi FTIR, fragmentasi α/β EI-MS, dan geseran NMR yang teramati.
+Balas HANYA JSON valid:
+{"name":"","iupac":"","formula":"","mw":0,"dbe":0,"uv_summary":"","ftir":["puncak cm-1 & vibrasi"],"ms":["m/z & mekanisme"],"hnmr":["ppm & proton"],"cnmr":["ppm & karbon"],"conclusion":""}`;
         const raw = await SpectraLab.callAI(prompt, imgs);
-        renderSpectraReport(SpectraLab.parseJSON(raw), SpectraLab.lastUsedModel);
+        renderSpectraReport(SpectraLab.parseJSON(raw));
       } catch (err) {
-        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#ef4444;line-height:1.5;">⚠️ ${err.message}</div>`;
+        out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.15);color:#fca5a5;">⚠️ ${err.message}</div>`;
       } finally {
-        btn.disabled = false; btn.textContent = '🔬 Identifikasi & Gambar 5 Spektra';
+        btn.disabled = false; btn.textContent = '🔬 Identifikasi & Analisis Spektra';
       }
     });
   </script>
-  <script src="modul-spektra.js?v=4"></script>
-  <script src="retrosintesis.js?v=4"></script>
+  <script src="modul-spektra.js?v=3"></script>
+  <script src="retrosintesis.js?v=3"></script>
 </body>
 </html>
